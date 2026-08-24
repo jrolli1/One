@@ -1,0 +1,1891 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Stepping Diagram</title>
+</head>
+<body>
+<!-- ARTIFACT-BEGIN -->
+<title>The Stepping Diagram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+
+<style>
+/* ============================================================
+   Tokens — light is the base; dark redefines only the values.
+   ============================================================ */
+:root{
+  --bg:#E9EFED;
+  --surface:#F7FAF9;
+  --surface-2:#DFE7E5;
+  --surface-3:#D2DCD9;
+  --ink:#101F1D;
+  --ink-2:#41554F;
+  --ink-3:#6C807A;
+  --line:#C2D0CC;
+  --line-soft:#D6DFDD;
+  --accent:#0E7A78;
+  --accent-soft:#D3E7E5;
+  --on-accent:#FFFFFF;
+  --stair:#B5124F;
+  --stair-soft:#F2D3DF;
+  --rol:#2A5CA3;
+  --sol:#A85B08;
+  --qline:#556B21;
+  --pinch:#8E2C74;
+  --grid:rgba(16,31,29,.10);
+  --grid-minor:rgba(16,31,29,.045);
+  --shadow:0 1px 2px rgba(16,31,29,.07), 0 8px 24px -12px rgba(16,31,29,.22);
+  --plot-bg:#FCFDFD;
+
+  --font-ui:"Archivo","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font-read:"Newsreader",Georgia,"Times New Roman",serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+
+  --rail:340px;
+  --readout:326px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#080D0C;
+    --surface:#111A18;
+    --surface-2:#192422;
+    --surface-3:#22302D;
+    --ink:#E7EFED;
+    --ink-2:#9BAEA9;
+    --ink-3:#75908A;
+    --line:#2B3936;
+    --line-soft:#1E2B29;
+    --accent:#33B8B2;
+    --accent-soft:#12302F;
+    --on-accent:#06201F;
+    --stair:#FF4F8E;
+    --stair-soft:#3A0F22;
+    --rol:#74AAEE;
+    --sol:#E9963C;
+    --qline:#B2CC63;
+    --pinch:#E37CD0;
+    --grid:rgba(231,239,237,.11);
+    --grid-minor:rgba(231,239,237,.05);
+    --shadow:0 1px 2px rgba(0,0,0,.5), 0 10px 30px -14px rgba(0,0,0,.8);
+    --plot-bg:#0C1413;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#080D0C;
+  --surface:#111A18;
+  --surface-2:#192422;
+  --surface-3:#22302D;
+  --ink:#E7EFED;
+  --ink-2:#9BAEA9;
+  --ink-3:#75908A;
+  --line:#2B3936;
+  --line-soft:#1E2B29;
+  --accent:#33B8B2;
+  --accent-soft:#12302F;
+  --on-accent:#06201F;
+  --stair:#FF4F8E;
+  --stair-soft:#3A0F22;
+  --rol:#74AAEE;
+  --sol:#E9963C;
+  --qline:#B2CC63;
+  --pinch:#E37CD0;
+  --grid:rgba(231,239,237,.11);
+  --grid-minor:rgba(231,239,237,.05);
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 10px 30px -14px rgba(0,0,0,.8);
+  --plot-bg:#0C1413;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font-ui); font-size:14px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0; text-wrap:balance; font-weight:600; letter-spacing:-.012em}
+p{margin:0}
+button{font:inherit; color:inherit; cursor:pointer}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:3px}
+.num{font-family:var(--font-mono); font-variant-numeric:tabular-nums}
+
+/* ============================================================
+   Shell
+   ============================================================ */
+.masthead{
+  display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+  padding:12px 22px; border-bottom:1px solid var(--line);
+  background:var(--surface); position:sticky; top:0; z-index:20;
+}
+.brand{display:flex; align-items:baseline; gap:11px; margin-right:auto}
+.brand .mark{
+  font-family:var(--font-mono); font-size:11px; font-weight:600;
+  letter-spacing:.14em; text-transform:uppercase;
+  color:var(--accent); border:1px solid var(--accent);
+  padding:3px 7px; border-radius:2px; white-space:nowrap;
+}
+.brand h1{font-size:17px; letter-spacing:-.02em}
+.brand .sub{
+  font-family:var(--font-mono); font-size:10.5px; color:var(--ink-3);
+  letter-spacing:.06em; text-transform:uppercase;
+}
+nav.tabs{display:flex; gap:2px; background:var(--surface-2); padding:3px; border-radius:4px}
+nav.tabs button{
+  border:0; background:transparent; color:var(--ink-2);
+  font-size:12.5px; font-weight:600; padding:6px 13px; border-radius:3px;
+  letter-spacing:-.005em; transition:background .13s, color .13s;
+}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-selected="true"]{background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.ghost{
+  border:1px solid var(--line); background:var(--surface); color:var(--ink-2);
+  border-radius:4px; padding:6px 11px; font-size:12px; font-weight:600;
+  transition:border-color .13s, color .13s;
+}
+.ghost:hover{border-color:var(--accent); color:var(--ink)}
+
+.app{
+  display:grid; grid-template-columns:var(--rail) minmax(0,1fr) var(--readout);
+  gap:16px; padding:16px 22px 40px; align-items:start;
+}
+.panel{
+  background:var(--surface); border:1px solid var(--line);
+  border-radius:6px; box-shadow:var(--shadow);
+}
+.panel + .panel{margin-top:14px}
+.panel > header{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 14px; border-bottom:1px solid var(--line-soft);
+}
+.panel > header h2{
+  font-family:var(--font-mono); font-size:10.5px; font-weight:600;
+  letter-spacing:.15em; text-transform:uppercase; color:var(--ink-3);
+}
+.panel .body{padding:14px}
+
+/* ============================================================
+   Controls
+   ============================================================ */
+.field{display:grid; gap:5px; margin-bottom:15px}
+.field:last-child{margin-bottom:0}
+.field .top{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.field label{font-size:12.5px; font-weight:600; color:var(--ink)}
+.field label .sym{font-family:var(--font-mono); color:var(--accent); font-weight:600}
+.field .val{
+  font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+  font-size:12.5px; font-weight:500; color:var(--ink);
+  background:var(--surface-2); padding:1px 7px; border-radius:3px;
+}
+.field .hint{font-size:11px; color:var(--ink-3); line-height:1.35}
+input[type=range]{
+  -webkit-appearance:none; appearance:none; width:100%; height:20px;
+  background:transparent; margin:0; cursor:grab;
+}
+input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:3px; background:var(--surface-3); border-radius:2px}
+input[type=range]::-moz-range-track{height:3px; background:var(--surface-3); border-radius:2px}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:15px; height:15px; border-radius:50%;
+  background:var(--accent); border:2px solid var(--surface); margin-top:-6px;
+  box-shadow:0 0 0 1px var(--accent);
+}
+input[type=range]::-moz-range-thumb{
+  width:13px; height:13px; border-radius:50%; background:var(--accent);
+  border:2px solid var(--surface); box-shadow:0 0 0 1px var(--accent);
+}
+input[type=number],input[type=text],select,textarea{
+  font:inherit; font-family:var(--font-mono); font-size:12.5px;
+  background:var(--surface-2); color:var(--ink);
+  border:1px solid var(--line); border-radius:4px; padding:5px 8px; width:100%;
+}
+textarea{line-height:1.55; resize:vertical}
+.seg{display:flex; gap:0; border:1px solid var(--line); border-radius:4px; overflow:hidden}
+.seg button{
+  flex:1 1 0; min-width:0; line-height:1.25; border:0; background:var(--surface-2); color:var(--ink-2);
+  font-size:11.5px; font-weight:600; padding:6px 4px; white-space:nowrap;
+  border-right:1px solid var(--line); transition:background .13s, color .13s;
+}
+.seg button:last-child{border-right:0}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--on-accent)}
+.subhead{
+  font-family:var(--font-mono); font-size:10px; font-weight:600;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3);
+  margin:18px 0 9px; padding-top:14px; border-top:1px solid var(--line-soft);
+}
+.subhead:first-child{margin-top:0; padding-top:0; border-top:0}
+.check{display:flex; align-items:center; gap:8px; font-size:12.5px; padding:3px 0; cursor:pointer}
+.check input{accent-color:var(--accent); width:14px; height:14px; cursor:pointer}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+
+/* ============================================================
+   Plot
+   ============================================================ */
+.stage-wrap{position:relative}
+.plotcard{padding:10px}
+.plot{display:block; width:100%; height:auto; background:var(--plot-bg); border-radius:4px}
+.legend{
+  display:flex; flex-wrap:wrap; gap:4px 16px; padding:10px 6px 2px;
+  font-family:var(--font-mono); font-size:10.5px; color:var(--ink-2);
+}
+.legend span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap}
+.legend i{width:15px; height:0; border-top-width:2.5px; border-top-style:solid; display:inline-block}
+.flash{
+  position:absolute; left:50%; transform:translateX(-50%); bottom:16px;
+  background:var(--ink); color:var(--bg); font-size:12px; font-weight:600;
+  padding:7px 14px; border-radius:4px; pointer-events:none;
+  opacity:0; transition:opacity .25s;
+}
+.flash.on{opacity:.94}
+
+/* ============================================================
+   Readouts
+   ============================================================ */
+.tiles{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line-soft)}
+.tile{background:var(--surface); padding:11px 13px}
+.tile .k{
+  font-family:var(--font-mono); font-size:9.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ink-3); display:block; margin-bottom:3px;
+}
+.tile .v{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:19px; font-weight:600; letter-spacing:-.02em}
+.tile .u{font-size:11px; color:var(--ink-3); font-weight:400; margin-left:3px}
+.tile.wide{grid-column:1/-1}
+.tile.hot .v{color:var(--stair)}
+.tile.cool .v{color:var(--accent)}
+.pill{
+  display:inline-block; font-family:var(--font-mono); font-size:10px; font-weight:600;
+  letter-spacing:.05em; text-transform:uppercase; padding:2px 7px; border-radius:9px;
+  border:1px solid currentColor;
+}
+.pill.ok{color:var(--accent)}
+.pill.warn{color:var(--sol)}
+.pill.bad{color:var(--stair)}
+.tbl-scroll{max-height:290px; overflow:auto; overflow-x:auto}
+table.stages{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:11.5px; font-variant-numeric:tabular-nums}
+table.stages th{
+  position:sticky; top:0; background:var(--surface-2); color:var(--ink-3);
+  font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:600;
+  text-align:right; padding:6px 9px; border-bottom:1px solid var(--line);
+}
+table.stages th:first-child,table.stages td:first-child{text-align:left}
+table.stages td{padding:4px 9px; text-align:right; border-bottom:1px solid var(--line-soft); color:var(--ink-2)}
+table.stages tr.rect td:first-child{color:var(--rol)}
+table.stages tr.strip td:first-child{color:var(--sol)}
+table.stages tr.feed{background:var(--accent-soft)}
+table.stages tr.feed td{color:var(--ink); font-weight:600}
+table.stages tr.reb td{color:var(--ink); font-weight:600}
+
+/* ============================================================
+   Prose — lesson, examples, sources
+   ============================================================ */
+.prose{font-family:var(--font-read); font-size:15px; line-height:1.62; color:var(--ink-2); max-width:66ch}
+.prose p + p{margin-top:.75em}
+.prose strong{color:var(--ink); font-weight:600}
+.prose em{font-style:italic}
+.eq{
+  font-family:var(--font-mono); font-size:12.5px; color:var(--ink);
+  background:var(--surface-2); border-left:2px solid var(--accent);
+  padding:9px 13px; border-radius:0 4px 4px 0; margin:11px 0;
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px;
+}
+.eq .f{white-space:nowrap; overflow-x:auto; max-width:100%}
+.eq .ref{font-size:10.5px; color:var(--ink-3); letter-spacing:.02em; white-space:nowrap}
+.cite{
+  font-family:var(--font-mono); font-size:10.5px; color:var(--ink-3);
+  letter-spacing:.01em; white-space:nowrap;
+}
+.cite::before{content:"▸ "; color:var(--accent)}
+.citeline{margin-top:9px; display:flex; flex-wrap:wrap; gap:4px 14px}
+blockquote.hb{
+  font-family:var(--font-read); font-size:14px; font-style:italic;
+  color:var(--ink-2); border-left:2px solid var(--line);
+  padding:2px 0 2px 14px; margin:12px 0;
+}
+.lesson-nav{display:flex; align-items:center; gap:8px; padding:11px 14px; border-top:1px solid var(--line-soft)}
+.lesson-nav .prog{
+  margin-right:auto; font-family:var(--font-mono); font-size:10.5px;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3);
+}
+.lesson-nav button[disabled]{opacity:.4; cursor:not-allowed}
+.stepdots{display:flex; flex-wrap:wrap; gap:4px; padding:11px 14px 0}
+.stepdots button{
+  width:22px; height:22px; border-radius:3px; border:1px solid var(--line);
+  background:var(--surface-2); color:var(--ink-3);
+  font-family:var(--font-mono); font-size:10px; font-weight:600;
+  display:grid; place-items:center; padding:0;
+}
+.stepdots button[aria-current="step"]{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+.stepdots button.done{color:var(--ink); border-color:var(--ink-3)}
+.tryit{
+  margin-top:14px; background:var(--accent-soft); border:1px solid var(--line);
+  border-radius:5px; padding:11px 13px;
+}
+.tryit .lab{
+  font-family:var(--font-mono); font-size:9.5px; font-weight:600; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--accent); display:block; margin-bottom:5px;
+}
+.tryit p{font-family:var(--font-read); font-size:13.5px; line-height:1.55; color:var(--ink-2)}
+.tryit button{margin-top:9px}
+
+/* ============================================================
+   Examples + quiz
+   ============================================================ */
+.wide-page{padding:16px 22px 60px; max-width:1180px; margin:0 auto}
+.exgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(268px,1fr)); gap:14px}
+.excard{
+  background:var(--surface); border:1px solid var(--line); border-radius:6px;
+  padding:16px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px;
+}
+.excard h3{font-size:15px}
+.excard .meta{font-family:var(--font-mono); font-size:11px; color:var(--ink-3); line-height:1.6}
+.excard .meta b{color:var(--ink); font-weight:600}
+.excard p{font-family:var(--font-read); font-size:13.5px; line-height:1.55; color:var(--ink-2)}
+.excard button{
+  margin-top:auto; border:1px solid var(--accent); background:var(--accent);
+  color:var(--on-accent); border-radius:4px; padding:8px 12px; font-size:12.5px; font-weight:600;
+}
+.qcard{
+  background:var(--surface); border:1px solid var(--line); border-radius:6px;
+  padding:16px 18px; box-shadow:var(--shadow); margin-bottom:12px;
+}
+.qcard .qn{
+  font-family:var(--font-mono); font-size:10px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--ink-3); margin-bottom:6px;
+}
+.qcard h3{font-size:15.5px; margin-bottom:11px; font-family:var(--font-read); font-weight:600}
+.opts{display:grid; gap:6px}
+.opts button{
+  text-align:left; border:1px solid var(--line); background:var(--surface-2);
+  border-radius:4px; padding:9px 12px; font-size:13px; line-height:1.4;
+  transition:border-color .13s, background .13s;
+}
+.opts button:hover:not([disabled]){border-color:var(--accent)}
+.opts button.right{border-color:var(--accent); background:var(--accent-soft); color:var(--ink)}
+.opts button.wrong{border-color:var(--stair); background:var(--stair-soft); color:var(--ink)}
+.opts button[disabled]{cursor:default}
+.expl{
+  margin-top:11px; font-family:var(--font-read); font-size:13.5px; line-height:1.58;
+  color:var(--ink-2); border-left:2px solid var(--accent); padding-left:13px;
+}
+.srcgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; margin-top:14px}
+.srclist{list-style:none; padding:0; margin:0; display:grid; gap:9px}
+.srclist li{display:grid; grid-template-columns:auto 1fr; gap:11px; align-items:start; font-size:13px; color:var(--ink-2)}
+.srclist code{
+  font-family:var(--font-mono); font-size:10.5px; color:var(--accent);
+  background:var(--accent-soft); padding:2px 6px; border-radius:3px; white-space:nowrap;
+}
+.note{
+  background:var(--surface-2); border:1px dashed var(--line); border-radius:5px;
+  padding:12px 14px; font-size:12.5px; color:var(--ink-2); line-height:1.55;
+}
+.hidden{display:none !important}
+
+@media (max-width:1240px){
+  .app{grid-template-columns:var(--rail) minmax(0,1fr)}
+  .col-readout{grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; align-items:start}
+  .col-readout .panel + .panel{margin-top:0}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr; padding:12px}
+  .col-plot{order:-1}
+  .masthead{padding:10px 12px}
+  .wide-page{padding:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important; transition-duration:.001ms !important}
+}
+</style>
+
+<header class="masthead">
+  <div class="brand">
+    <span class="mark">y–x</span>
+    <h1>The Stepping Diagram</h1>
+    <span class="sub">McCabe&#8211;Thiele, worked live</span>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-view="lesson" aria-selected="true">Lesson</button>
+    <button role="tab" data-view="explore" aria-selected="false">Explore</button>
+    <button role="tab" data-view="examples" aria-selected="false">Worked examples</button>
+    <button role="tab" data-view="quiz" aria-selected="false">Check yourself</button>
+    <button role="tab" data-view="sources" aria-selected="false">Sources</button>
+  </nav>
+  <button class="ghost" id="themeBtn" title="Switch light / dark">Theme</button>
+</header>
+
+<!-- =========================== DIAGRAM VIEW =========================== -->
+<div class="app" id="viewDiagram">
+
+  <!-- LEFT RAIL -->
+  <div class="col-rail">
+    <section class="panel" id="lessonPanel">
+      <header><h2>Guided lesson</h2><span class="cite" id="lessonCiteTop"></span></header>
+      <div class="stepdots" id="stepDots"></div>
+      <div class="body">
+        <h3 id="lsTitle" style="font-size:16.5px; margin-bottom:9px"></h3>
+        <div class="prose" id="lsBody"></div>
+        <div class="tryit" id="lsTry"></div>
+      </div>
+      <div class="lesson-nav">
+        <span class="prog" id="lsProg"></span>
+        <button class="ghost" id="lsPrev">&#8592; Back</button>
+        <button class="ghost" id="lsNext">Next &#8594;</button>
+      </div>
+    </section>
+
+    <section class="panel" id="ctrlPanel">
+      <header><h2>Column specification</h2><span class="cite">Basis: 1 mol feed</span></header>
+      <div class="body">
+        <div class="subhead">Equilibrium model</div>
+        <div class="seg" id="modelSeg" style="margin-bottom:13px">
+          <button data-model="alpha" aria-pressed="true">Constant &#945;</button>
+          <button data-model="vanlaar" aria-pressed="false">Azeotropic</button>
+          <button data-model="data" aria-pressed="false">My data</button>
+        </div>
+
+        <div id="modelAlpha">
+          <div class="field">
+            <div class="top"><label>Relative volatility <span class="sym">&#945;</span></label><span class="val" id="vAlpha"></span></div>
+            <input type="range" id="rAlpha" min="1.05" max="6" step="0.01">
+            <span class="hint">y = &#945;x / [1 + (&#945; &#8722; 1)x] &#8212; Perry Eq. (13-20). &#945; &#8805; 1 always; the larger it is, the easier the split.</span>
+          </div>
+        </div>
+
+        <div id="modelVanlaar" class="hidden">
+          <div class="row2">
+            <div class="field">
+              <div class="top"><label><span class="sym">A&#8321;&#8322;</span></label><span class="val" id="vA12"></span></div>
+              <input type="range" id="rA12" min="0" max="3" step="0.01">
+            </div>
+            <div class="field">
+              <div class="top"><label><span class="sym">A&#8322;&#8321;</span></label><span class="val" id="vA21"></span></div>
+              <input type="range" id="rA21" min="0" max="3" step="0.01">
+            </div>
+          </div>
+          <div class="field">
+            <div class="top"><label>Vapour-pressure ratio <span class="sym">P&#8321;&#176;/P&#8322;&#176;</span></label><span class="val" id="vBeta"></span></div>
+            <input type="range" id="rBeta" min="1" max="5" step="0.01">
+            <span class="hint">Illustrative van&#160;Laar curve for shaping an azeotrope &#8212; not a tabulated fit. Defaults put the azeotrope near x&#160;=&#160;0.89.</span>
+          </div>
+        </div>
+
+        <div id="modelData" class="hidden">
+          <div class="field">
+            <div class="top"><label>x, y pairs (one per line)</label></div>
+            <textarea id="taData" rows="7" spellcheck="false"></textarea>
+            <span class="hint">Linear interpolation between your points. Endpoints (0,0) and (1,1) are added if missing.</span>
+          </div>
+        </div>
+
+        <div class="subhead">Compositions &#8212; mole fraction light key</div>
+        <div class="field">
+          <div class="top"><label>Feed <span class="sym">x<sub>F</sub></span></label><span class="val" id="vXF"></span></div>
+          <input type="range" id="rXF" min="0.02" max="0.98" step="0.005">
+        </div>
+        <div class="field">
+          <div class="top"><label>Distillate <span class="sym">x<sub>D</sub></span></label><span class="val" id="vXD"></span></div>
+          <input type="range" id="rXD" min="0.05" max="0.995" step="0.005">
+        </div>
+        <div class="field">
+          <div class="top"><label>Bottoms <span class="sym">x<sub>B</sub></span></label><span class="val" id="vXB"></span></div>
+          <input type="range" id="rXB" min="0.002" max="0.9" step="0.002">
+        </div>
+
+        <div class="subhead">Feed thermal condition</div>
+        <div class="field">
+          <div class="top"><label>Feed quality <span class="sym">q</span></label><span class="val" id="vQ"></span></div>
+          <input type="range" id="rQ" min="-1.5" max="2" step="0.01">
+          <span class="hint" id="qHint"></span>
+        </div>
+        <div class="seg" id="qSeg">
+          <button data-q="1.4" title="Subcooled liquid, q &gt; 1">Sub&#8209;<br>cooled</button>
+          <button data-q="1" title="Saturated liquid at its bubble point, q = 1">Bubble<br>point</button>
+          <button data-q="0.5" title="Partially flashed, 1 &gt; q &gt; 0">Part<br>flashed</button>
+          <button data-q="0" title="Saturated vapour, q = 0">Sat.<br>vapour</button>
+          <button data-q="-0.6" title="Superheated vapour, q &lt; 0">Super&#8209;<br>heated</button>
+        </div>
+
+        <div class="subhead">Reflux</div>
+        <div class="seg" id="refluxSeg" style="margin-bottom:12px">
+          <button data-mode="ratio" aria-pressed="true">Set R / R<sub>min</sub></button>
+          <button data-mode="abs" aria-pressed="false">Set R directly</button>
+          <button data-mode="total" aria-pressed="false">Total reflux</button>
+        </div>
+        <div class="field" id="fldRatio">
+          <div class="top"><label>Reflux multiplier <span class="sym">R / R<sub>min</sub></span></label><span class="val" id="vRat"></span></div>
+          <input type="range" id="rRat" min="1.01" max="6" step="0.01">
+          <span class="hint">Perry puts the total-cost minimum at 1.1&#8211;1.5 &#215; R<sub>min</sub>, the lower end when &#945; is near 1.</span>
+        </div>
+        <div class="field hidden" id="fldAbs">
+          <div class="top"><label>External reflux ratio <span class="sym">R = L/D</span></label><span class="val" id="vR"></span></div>
+          <input type="range" id="rR" min="0.05" max="15" step="0.01">
+        </div>
+
+        <div class="subhead">Feed stage &amp; efficiency</div>
+        <div class="seg" id="feedSeg" style="margin-bottom:12px">
+          <button data-feed="opt" aria-pressed="true">Optimum feed</button>
+          <button data-feed="man" aria-pressed="false">Place it myself</button>
+        </div>
+        <div class="field hidden" id="fldFeedStage">
+          <div class="top"><label>Feed enters stage <span class="sym">N<sub>F</sub></span></label><span class="val" id="vNF"></span></div>
+          <input type="range" id="rNF" min="2" max="40" step="1">
+          <span class="hint">Counting from the top. Watch the total stage count climb as you move it away from the optimum.</span>
+        </div>
+        <div class="field">
+          <div class="top"><label>Murphree vapour efficiency <span class="sym">&#951;</span></label><span class="val" id="vEta"></span></div>
+          <input type="range" id="rEta" min="0.2" max="1" step="0.01">
+          <span class="hint">Below 1 the steps land on a pseudo-equilibrium curve and become <em>actual</em> trays. The reboiler keeps the true curve.</span>
+        </div>
+        <div class="field">
+          <div class="top"><label>Overall tray efficiency <span class="sym">E<sub>o</sub></span></label><span class="val" id="vEo"></span></div>
+          <input type="range" id="rEo" min="0.2" max="1.2" step="0.01">
+          <span class="hint" id="eoHint"></span>
+        </div>
+
+        <div class="subhead">Overlays</div>
+        <label class="check"><input type="checkbox" id="cQ" checked> q line</label>
+        <label class="check"><input type="checkbox" id="cMin" checked> Minimum-reflux pinch</label>
+        <label class="check"><input type="checkbox" id="cTot"> Total-reflux staircase</label>
+        <label class="check"><input type="checkbox" id="cPseudo" checked> Pseudo-equilibrium curve</label>
+        <label class="check"><input type="checkbox" id="cLbl" checked> Stage numbers</label>
+        <div class="subhead">Zoom</div>
+        <div class="seg" id="zoomSeg">
+          <button data-zoom="0,1" aria-pressed="true">Full</button>
+          <button data-zoom="0.7,1" aria-pressed="false">Top end</button>
+          <button data-zoom="0,0.3" aria-pressed="false">Bottom end</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- CENTRE: THE DIAGRAM -->
+  <div class="col-plot">
+    <section class="panel plotcard stage-wrap">
+      <svg class="plot" id="plot" viewBox="0 0 640 656" preserveAspectRatio="xMidYMid meet" role="img"
+           aria-label="McCabe-Thiele y-x diagram with equilibrium curve, operating lines and stepped stages"></svg>
+      <div class="legend" id="legend"></div>
+      <div class="flash" id="flash"></div>
+    </section>
+    <section class="panel">
+      <header><h2>What the diagram is telling you</h2></header>
+      <div class="body prose" id="narrate" style="max-width:none"></div>
+    </section>
+  </div>
+
+  <!-- RIGHT: NUMBERS -->
+  <div class="col-readout">
+    <section class="panel">
+      <header><h2>Result</h2><span id="statusPill"></span></header>
+      <div class="tiles" id="tiles"></div>
+    </section>
+    <section class="panel">
+      <header><h2>Column</h2><span class="cite" id="colCite">Partial reboiler = stage N</span></header>
+      <div class="body" style="padding:8px">
+        <svg id="colSvg" viewBox="0 0 300 330" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto"></svg>
+      </div>
+    </section>
+    <section class="panel">
+      <header><h2>Stage by stage</h2></header>
+      <div class="tbl-scroll"><table class="stages" id="stageTbl"></table></div>
+    </section>
+  </div>
+</div>
+
+<!-- =========================== OTHER VIEWS =========================== -->
+<div class="wide-page hidden" id="viewExamples"></div>
+<div class="wide-page hidden" id="viewQuiz"></div>
+<div class="wide-page hidden" id="viewSources"></div>
+<script>
+"use strict";
+/* ============================================================================
+   THE STEPPING DIAGRAM — an interactive McCabe-Thiele trainer.
+
+   Every engineering statement in the interface is traceable to one of two
+   sources, cited inline where it is used:
+     Perry's Chemical Engineers' Handbook, CHAP13: Distillation
+     Ludwig, Applied Process Design for Chemical and Petrochemical Plants, Vol.2
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- state --- */
+const S = {
+  model:"alpha", alpha:2.40, A12:1.65, A21:0.95, beta:2.27,
+  dataPts:[[0,0],[0.1,0.21],[0.2,0.38],[0.3,0.51],[0.4,0.62],[0.5,0.71],
+           [0.6,0.78],[0.7,0.85],[0.8,0.91],[0.9,0.96],[1,1]],
+  xF:0.50, xD:0.95, xB:0.05, q:1.0,
+  refluxMode:"ratio", ratio:1.35, R:2.0,
+  feedMode:"opt", NF:8, eta:1.0, Eo:0.70,
+  show:{q:true, min:true, tot:false, pseudo:true, lbl:true},
+  zoom:[0,1],
+  view:"lesson", step:0, highlight:null
+};
+const MAXST = 220;
+
+/* ------------------------------------------------------- equilibrium y(x) --- */
+function yEq(x){
+  x = Math.min(1, Math.max(0, x));
+  if(S.model === "alpha"){
+    const a = S.alpha;
+    return a*x / (1 + (a-1)*x);                    // Perry Eq. (13-20)
+  }
+  if(S.model === "vanlaar"){
+    const x2 = 1-x;
+    if(x <= 0) return 0;
+    if(x >= 1) return 1;
+    const den = S.A12*x + S.A21*x2;
+    const g1 = Math.exp(S.A12 * Math.pow(S.A21*x2/den, 2));
+    const g2 = Math.exp(S.A21 * Math.pow(S.A12*x /den, 2));
+    const n = g1*x*S.beta;
+    return n / (n + g2*x2);
+  }
+  // tabulated data, linearly interpolated
+  const P = S.dataPts;
+  if(x <= P[0][0]) return P[0][1];
+  for(let i=1;i<P.length;i++){
+    if(x <= P[i][0]){
+      const t = (x - P[i-1][0]) / (P[i][0] - P[i-1][0] || 1);
+      return P[i-1][1] + t*(P[i][1] - P[i-1][1]);
+    }
+  }
+  return P[P.length-1][1];
+}
+/* inverse: liquid in equilibrium with a vapour of composition y */
+function xEq(y){
+  if(S.model === "alpha"){
+    const a = S.alpha;
+    return y / (a - (a-1)*y);
+  }
+  let lo=0, hi=1;
+  for(let i=0;i<60;i++){
+    const m=(lo+hi)/2;
+    if(yEq(m) < y) lo=m; else hi=m;
+  }
+  return (lo+hi)/2;
+}
+/* local relative volatility, from the curve itself */
+function alphaAt(x){
+  const y = yEq(x);
+  if(x<=0 || x>=1 || y<=0 || y>=1) return NaN;
+  return (y/(1-y)) / (x/(1-x));                    // Ludwig Eq. (8-33)
+}
+/* is the separation reachable at all? an azeotrope inside the range kills it */
+function azeotropeBlock(){
+  const lo = Math.min(S.xB, S.xD), hi = Math.max(S.xB, S.xD);
+  for(let i=1;i<400;i++){
+    const x = lo + (hi-lo)*i/400;
+    if(yEq(x) <= x + 1e-9) return x;
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------- balances --- */
+function balances(R){
+  const D = (S.xF - S.xB) / (S.xD - S.xB);         // per mole of feed
+  const B = 1 - D;
+  const V = (R + 1) * D;                            // Perry Eq. (13-25) basis
+  const L = R * D;
+  const Lp = L + S.q;                               // Perry Eq. (13-26)
+  const Vp = V - (1 - S.q);                         // Perry Eq. (13-27)
+  return {D, B, V, L, Lp, Vp,
+          sR: L/V,                                  // rectifying slope L/V
+          iR: S.xD*D/V,                             // intercept D·xD/V
+          sS: Lp/Vp,                                // stripping slope L'/V'
+          iS: -B*S.xB/Vp};                          // intercept -B·xB/V'
+}
+const rol = (x,b) => b.sR*x + b.iR;
+const sol = (x,b) => b.sS*x + b.iS;
+
+/* q line as a·x + b·y = c, which stays finite at q = 1 (vertical line) */
+function qLine(){ return {a:S.q, b:-(S.q-1), c:S.xF}; }
+function qIntersect(b){
+  const den = S.q - (S.q-1)*b.sR;
+  if(Math.abs(den) < 1e-12) return null;
+  const x = (S.xF + (S.q-1)*b.iR) / den;
+  return {x, y: rol(x,b)};
+}
+
+/* -------------------------------------------------------- minimum reflux --- */
+/* An operating line is feasible only while it stays below the equilibrium
+   curve. Perry: as R falls the two lines swing up, pivoting on xB and xD,
+   until one or both touch the curve — usually at the q line, but on a curve
+   that dips the upper line can touch first (a tangent pinch). Bisecting on
+   feasibility catches both without assuming which one happens. */
+function feasible(R){
+  const b = balances(R);
+  const P = qIntersect(b);
+  if(!P) return false;
+  if(P.x <= S.xB || P.x >= S.xD) return false;
+  const n = 260, tol = 1e-6;
+  for(let i=0;i<=n;i++){                            // rectifying span
+    const x = P.x + (S.xD - P.x)*i/n;
+    if(rol(x,b) > yEq(x) + tol) return false;
+  }
+  for(let i=0;i<=n;i++){                            // stripping span
+    const x = S.xB + (P.x - S.xB)*i/n;
+    if(sol(x,b) > yEq(x) + tol) return false;
+  }
+  return true;
+}
+function Rmin(){
+  if(azeotropeBlock() !== null) return null;
+  if(!feasible(400)) return null;
+  let lo = 1e-4, hi = 400;
+  if(feasible(lo)) return lo;
+  for(let i=0;i<70;i++){
+    const m = (lo+hi)/2;
+    if(feasible(m)) hi = m; else lo = m;
+  }
+  return hi;
+}
+/* where the pinch actually sits, for drawing */
+function pinchPoint(rm){
+  const b = balances(rm*1.0005);
+  const P = qIntersect(b);
+  if(!P) return null;
+  let best = null, gap = Infinity;
+  for(let i=0;i<=400;i++){
+    const x = S.xB + (S.xD - S.xB)*i/400;
+    const opY = (x >= P.x) ? rol(x,b) : sol(x,b);
+    const g = yEq(x) - opY;
+    if(g < gap){ gap = g; best = {x, y: yEq(x)}; }
+  }
+  return best;
+}
+
+/* ------------------------------------------------------------- stepping --- */
+/* Perry: alternate the equilibrium curve and the operating line. Horizontal
+   from (y, x) to the curve gives the stage; vertical down to the operating
+   line gives the vapour from the stage below, because those two streams pass
+   each other. With a Murphree efficiency below 1 the horizontal stops short,
+   on a pseudo-equilibrium curve drawn η of the way up from the operating
+   line to the true curve — so the steps become actual trays. */
+function opLine(x, b, P, idx){
+  if(S.feedMode === "man") return (idx < S.NF) ? rol(x,b) : sol(x,b);
+  return Math.min(rol(x,b), sol(x,b));   // "operating line farthest from the curve"
+}
+function pseudoX(y, b, P, idx, useTrue){
+  if(useTrue || S.eta >= 0.999) return xEq(y);
+  let lo = 0, hi = 1;
+  const f = x => {
+    const yo = opLine(x, b, P, idx);
+    return yo + S.eta*(yEq(x) - yo);
+  };
+  if(f(0) >= y) return 0;
+  for(let i=0;i<60;i++){
+    const m = (lo+hi)/2;
+    if(f(m) < y) lo = m; else hi = m;
+  }
+  return (lo+hi)/2;
+}
+
+function step(R, totalReflux){
+  const b = totalReflux
+    ? {sR:1, iR:0, sS:1, iS:0, D:0, B:0, V:0, L:0, Lp:0, Vp:0}
+    : balances(R);
+  const P = totalReflux ? {x:S.xF, y:S.xF} : qIntersect(b);
+  if(!P) return {ok:false, why:"The operating lines never meet — check q and R."};
+
+  const az = azeotropeBlock();
+  if(az !== null) return {ok:false, why:"az", az};
+
+  const out = [];
+  let y = S.xD, xPrev = S.xD, feedStage = null, N = 0;
+  for(let i=1;i<=MAXST;i++){
+    // is this the reboiler step? decided after we know where we land
+    let x = pseudoX(y, b, P, i, false);
+    // Perry keeps the true equilibrium curve for the partial reboiler
+    const xTrue = xEq(y);
+    if(xTrue <= S.xB) x = xTrue;
+
+    const section = (S.feedMode === "man")
+      ? (i < S.NF ? "rect" : "strip")
+      : (x >= P.x ? "rect" : "strip");
+    if(feedStage === null && section === "strip") feedStage = i;
+
+    if(x <= S.xB){
+      const frac = (xPrev - S.xB) / ((xPrev - x) || 1);
+      out.push({n:i, x:S.xB, y, section, reboiler:true, frac:Math.min(1,Math.max(0,frac))});
+      N = i - 1 + Math.min(1, Math.max(0, frac));
+      return {ok:true, b, P, stages:out, N, feedStage, reached:true};
+    }
+    out.push({n:i, x, y, section, reboiler:false, frac:1});
+    xPrev = x;
+    const yNext = totalReflux ? x : opLine(x, b, P, i+1);
+    if(yNext >= y - 1e-9){                          // pinched: no progress
+      return {ok:true, b, P, stages:out, N:Infinity, feedStage, reached:false, pinched:true};
+    }
+    y = yNext;
+    N = i;
+  }
+  return {ok:true, b, P, stages:out, N:Infinity, feedStage, reached:false, pinched:true};
+}
+
+/* --------------------------------------------------------- Fenske / O'C --- */
+function fenske(){
+  const aT = alphaAt(S.xD), aB = alphaAt(S.xB);
+  if(!isFinite(aT) || !isFinite(aB) || aT<=1 || aB<=1) return null;
+  const aAvg = Math.sqrt(aT*aB);                    // geometric mean — Ludwig, Vol.2 pp.92-95
+  const N = Math.log((S.xD/(1-S.xD)) * ((1-S.xB)/S.xB)) / Math.log(aAvg);
+  return {N, aAvg, aT, aB};
+}
+function oconnell(alpha, mu){                       // Ludwig Eq. (8-74)
+  return 0.54159 - 0.28531*Math.log10(alpha*mu);
+}
+
+/* ------------------------------------------------------- current answer --- */
+function solve(){
+  const rm = Rmin();
+  let R;
+  if(S.refluxMode === "total") R = 1e6;
+  else if(S.refluxMode === "abs") R = S.R;
+  else R = (rm === null) ? 5 : rm * S.ratio;
+  const res = step(R, S.refluxMode === "total");
+  const tot = step(1e6, true);
+  return {R, rm, res, tot, fen:fenske()};
+}
+</script>
+
+<script>
+"use strict";
+/* ============================================================ rendering === */
+const PL = {L:62, T:22, W:560, H:560};
+const X = x => PL.L + (x - S.zoom[0])/(S.zoom[1]-S.zoom[0])*PL.W;
+const Y = y => PL.T + (1 - (y - S.zoom[0])/(S.zoom[1]-S.zoom[0]))*PL.H;
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function curvePath(f, n){
+  n = n || 220;
+  let d = "";
+  for(let i=0;i<=n;i++){
+    const x = S.zoom[0] + (S.zoom[1]-S.zoom[0])*i/n;
+    const y = f(x);
+    d += (i ? "L" : "M") + X(x).toFixed(2) + " " + Y(y).toFixed(2);
+  }
+  return d;
+}
+function lineSeg(f){
+  const x0 = S.zoom[0], x1 = S.zoom[1];
+  return "M" + X(x0).toFixed(2) + " " + Y(f(x0)).toFixed(2) +
+         "L" + X(x1).toFixed(2) + " " + Y(f(x1)).toFixed(2);
+}
+
+function drawPlot(A){
+  const {R, rm, res, tot} = A;
+  const z0 = S.zoom[0], z1 = S.zoom[1], span = z1 - z0;
+  const majors = [], minors = [];
+  const majStep = span > 0.5 ? 0.1 : 0.05;
+  const minStep = majStep/5;
+  for(let v=z0; v<=z1+1e-9; v+=minStep) minors.push(+v.toFixed(6));
+  for(let v=z0; v<=z1+1e-9; v+=majStep) majors.push(+v.toFixed(6));
+
+  let g = "";
+  g += `<defs><clipPath id="pclip"><rect x="${PL.L}" y="${PL.T}" width="${PL.W}" height="${PL.H}"/></clipPath>
+        <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="var(--pinch)"/></marker></defs>`;
+  g += `<rect x="${PL.L}" y="${PL.T}" width="${PL.W}" height="${PL.H}" fill="var(--plot-bg)"/>`;
+
+  // graph-paper ruling
+  minors.forEach(v=>{ g += `<path d="M${X(v)} ${PL.T}V${PL.T+PL.H}M${PL.L} ${Y(v)}H${PL.L+PL.W}" stroke="var(--grid-minor)" stroke-width="1" fill="none"/>`; });
+  majors.forEach(v=>{ g += `<path d="M${X(v)} ${PL.T}V${PL.T+PL.H}M${PL.L} ${Y(v)}H${PL.L+PL.W}" stroke="var(--grid)" stroke-width="1" fill="none"/>`; });
+
+  g += `<g clip-path="url(#pclip)">`;
+
+  // 45-degree diagonal — the y = x construction line
+  g += `<path d="${lineSeg(x=>x)}" stroke="var(--ink-3)" stroke-width="1.4" fill="none" opacity=".85"/>`;
+
+  // minimum-reflux construction
+  if(S.show.min && rm !== null && S.refluxMode !== "total"){
+    const bm = balances(rm), Pm = qIntersect(bm);
+    if(Pm){
+      g += `<path d="M${X(S.xD)} ${Y(S.xD)}L${X(Pm.x)} ${Y(Pm.y)}L${X(S.xB)} ${Y(S.xB)}"
+             stroke="var(--pinch)" stroke-width="1.5" stroke-dasharray="7 4" fill="none" opacity=".85"/>`;
+      const pp = pinchPoint(rm);
+      if(pp){
+        g += `<circle cx="${X(pp.x)}" cy="${Y(pp.y)}" r="5.5" fill="none" stroke="var(--pinch)" stroke-width="2"/>`;
+        g += `<circle cx="${X(pp.x)}" cy="${Y(pp.y)}" r="11" fill="none" stroke="var(--pinch)" stroke-width="1" opacity=".45"/>`;
+      }
+    }
+  }
+
+  // total-reflux staircase, drawn faint behind everything
+  if(S.show.tot && tot.ok && tot.stages.length){
+    let d = `M${X(S.xD)} ${Y(S.xD)}`;
+    tot.stages.forEach((s,i)=>{
+      d += `L${X(s.x)} ${Y(s.y)}`;
+      const nx = tot.stages[i+1];
+      d += `L${X(s.x)} ${Y(nx ? nx.y : s.x)}`;
+    });
+    g += `<path d="${d}" stroke="var(--ink-3)" stroke-width="1.2" fill="none" opacity=".5" stroke-dasharray="3 3"/>`;
+  }
+
+  // pseudo-equilibrium curve for Murphree efficiency below 1
+  if(S.show.pseudo && S.eta < 0.999 && res.ok && res.b){
+    const b = res.b, P = res.P;
+    g += `<path d="${curvePath(x=>{
+      const yo = Math.min(rol(x,b), sol(x,b));
+      return yo + S.eta*(yEq(x)-yo);
+    })}" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 4" fill="none" opacity=".8"/>`;
+  }
+
+  // equilibrium curve — the physics
+  g += `<path d="${curvePath(yEq)}" stroke="var(--accent)" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+
+  // q line — locus of the intersections of the two operating lines
+  if(S.show.q && S.refluxMode !== "total"){
+    let d;
+    if(Math.abs(S.q-1) < 1e-6) d = `M${X(S.xF)} ${PL.T}V${PL.T+PL.H}`;
+    else d = lineSeg(x => (S.q/(S.q-1))*x - S.xF/(S.q-1));   // Perry Eq. (13-28)
+    g += `<path d="${d}" stroke="var(--qline)" stroke-width="2" stroke-dasharray="10 4 2 4" fill="none"/>`;
+  }
+
+  // the two operating lines
+  if(res.ok && res.b && S.refluxMode !== "total"){
+    const b = res.b, P = res.P;
+    g += `<path d="M${X(S.xD)} ${Y(S.xD)}L${X(P.x)} ${Y(P.y)}" stroke="var(--rol)" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+    g += `<path d="M${X(P.x)} ${Y(P.y)}L${X(S.xB)} ${Y(S.xB)}" stroke="var(--sol)" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+    g += `<circle cx="${X(P.x)}" cy="${Y(P.y)}" r="4" fill="var(--qline)" stroke="var(--plot-bg)" stroke-width="1.5"/>`;
+  }
+
+  // the staircase — this is the answer
+  if(res.ok && res.stages.length){
+    let d = `M${X(S.xD)} ${Y(S.xD)}`;
+    res.stages.forEach((s,i)=>{
+      d += `L${X(s.x)} ${Y(s.y)}`;
+      const nx = res.stages[i+1];
+      const yd = nx ? nx.y : (res.b ? Math.min(rol(s.x,res.b), sol(s.x,res.b)) : s.x);
+      d += `L${X(s.x)} ${Y(yd)}`;
+    });
+    g += `<path d="${d}" stroke="var(--stair)" stroke-width="2.2" fill="none" stroke-linejoin="round"/>`;
+    res.stages.forEach(s=>{
+      g += `<circle cx="${X(s.x)}" cy="${Y(s.y)}" r="3.1" fill="var(--stair)"/>`;
+    });
+    if(S.show.lbl){
+      res.stages.forEach(s=>{
+        if(res.stages.length > 26 && s.n % 2 === 0 && !s.reboiler) return;
+        g += `<text x="${X(s.x)-6}" y="${Y(s.y)-6}" font-family="var(--font-mono)" font-size="10.5"
+               fill="var(--stair)" text-anchor="end">${s.reboiler ? "R" : s.n}</text>`;
+      });
+    }
+    if(res.feedStage && res.stages[res.feedStage-1]){
+      const fs = res.stages[res.feedStage-1];
+      g += `<circle cx="${X(fs.x)}" cy="${Y(fs.y)}" r="7.5" fill="none" stroke="var(--qline)" stroke-width="2"/>`;
+    }
+  }
+
+  // composition marks on the diagonal
+  [["x_B",S.xB,"var(--sol)"],["x_F",S.xF,"var(--qline)"],["x_D",S.xD,"var(--rol)"]].forEach(([lab,v,c])=>{
+    g += `<path d="M${X(v)} ${Y(v)}L${X(v)} ${PL.T+PL.H}" stroke="${c}" stroke-width="1" stroke-dasharray="2 3" opacity=".65"/>`;
+    g += `<circle cx="${X(v)}" cy="${Y(v)}" r="4" fill="${c}" stroke="var(--plot-bg)" stroke-width="1.5"/>`;
+  });
+
+  g += `</g>`;
+
+  // frame + ticks
+  g += `<rect x="${PL.L}" y="${PL.T}" width="${PL.W}" height="${PL.H}" fill="none" stroke="var(--ink-2)" stroke-width="1.3"/>`;
+  majors.forEach(v=>{
+    const lab = span > 0.5 ? v.toFixed(1) : v.toFixed(2);
+    g += `<path d="M${X(v)} ${PL.T+PL.H}v6M${PL.L} ${Y(v)}h-6" stroke="var(--ink-2)" stroke-width="1.2"/>`;
+    g += `<text x="${X(v)}" y="${PL.T+PL.H+19}" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-3)" text-anchor="middle">${lab}</text>`;
+    g += `<text x="${PL.L-10}" y="${Y(v)+3.6}" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-3)" text-anchor="end">${lab}</text>`;
+  });
+  // composition labels under the axis (real subscripts — Unicode has no subscript B/F/D)
+  [["B",S.xB,"var(--sol)"],["F",S.xF,"var(--qline)"],["D",S.xD,"var(--rol)"]].forEach(([sub,v,c])=>{
+    if(v < S.zoom[0] || v > S.zoom[1]) return;
+    g += `<text x="${X(v)}" y="${PL.T+PL.H+36}" font-family="var(--font-mono)" font-size="12" font-weight="600"
+           fill="${c}" text-anchor="middle">x<tspan dy="3" font-size="8.5">${sub}</tspan></text>`;
+  });
+  g += `<text x="${PL.L+PL.W/2}" y="648" font-family="var(--font-ui)" font-size="12.5" font-weight="600" fill="var(--ink-2)" text-anchor="middle">x &#8212; mole fraction light key in liquid</text>`;
+  g += `<text transform="translate(17,${PL.T+PL.H/2}) rotate(-90)" font-family="var(--font-ui)" font-size="12.5" font-weight="600" fill="var(--ink-2)" text-anchor="middle">y &#8212; mole fraction light key in vapour</text>`;
+
+  document.getElementById("plot").innerHTML = g;
+}
+
+/* ------------------------------------------------------------- legend --- */
+function drawLegend(){
+  const items = [
+    ["var(--accent)","solid","Equilibrium curve"],
+    ["var(--ink-3)","solid","45&#176; line, y = x"],
+    ["var(--rol)","solid","Rectifying operating line"],
+    ["var(--sol)","solid","Stripping operating line"],
+    ["var(--qline)","dashed","q line"],
+    ["var(--stair)","solid","Equilibrium stages"]
+  ];
+  if(S.show.min) items.push(["var(--pinch)","dashed","Minimum reflux &amp; pinch"]);
+  if(S.eta < 0.999 && S.show.pseudo) items.push(["var(--accent)","dashed","Pseudo-equilibrium (&#951;)"]);
+  document.getElementById("legend").innerHTML =
+    items.map(([c,st,l])=>`<span><i style="border-top-color:${c}; border-top-style:${st}"></i>${l}</span>`).join("");
+}
+
+/* ---------------------------------------------------------- the column --- */
+function drawColumn(A){
+  const res = A.res;
+  const W = 300, H = 330, cx = 150, top = 44, bot = 268, sw = 62;
+  let g = `<rect x="0" y="0" width="${W}" height="${H}" fill="none"/>`;
+  const n = (res.ok && isFinite(res.N)) ? Math.max(1, Math.round(res.N)) : 0;
+  const trays = Math.max(0, n - 1);                    // partial reboiler is one stage
+  const drawn = Math.min(trays, 26);
+
+  g += `<rect x="${cx-sw/2}" y="${top}" width="${sw}" height="${bot-top}" rx="5"
+         fill="var(--surface-2)" stroke="var(--ink-2)" stroke-width="1.6"/>`;
+  for(let i=0;i<drawn;i++){
+    const y = top + (bot-top)*(i+0.7)/(drawn+0.4);
+    const isFeed = res.feedStage && drawn === trays && (i+1) === res.feedStage;
+    g += `<path d="M${cx-sw/2+4} ${y.toFixed(1)}h${sw-8}" stroke="${isFeed?'var(--qline)':'var(--stair)'}"
+           stroke-width="${isFeed?2.4:1.4}" opacity="${isFeed?1:.8}"/>`;
+  }
+  // feed
+  const fy = (res.feedStage && trays > 0)
+    ? top + (bot-top)*(Math.min(res.feedStage,drawn)-0.3)/(drawn+0.4)
+    : (top+bot)/2;
+  g += `<path d="M${cx-sw/2-46} ${fy.toFixed(1)}h44" stroke="var(--qline)" stroke-width="2" marker-end="url(#arwFeed)"/>`;
+  g += `<text x="${cx-sw/2-48}" y="${(fy-7).toFixed(1)}" font-family="var(--font-mono)" font-size="10.5" fill="var(--qline)" text-anchor="end">FEED</text>`;
+  g += `<text x="${cx-sw/2-48}" y="${(fy+8).toFixed(1)}" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-3)" text-anchor="end">q = ${S.q.toFixed(2)}</text>`;
+  // overhead
+  g += `<path d="M${cx} ${top}V22h72" stroke="var(--rol)" stroke-width="2" fill="none"/>`;
+  g += `<rect x="${cx+72}" y="12" width="34" height="20" rx="3" fill="var(--surface-3)" stroke="var(--rol)" stroke-width="1.4"/>`;
+  g += `<text x="${cx+89}" y="26" font-family="var(--font-mono)" font-size="9" fill="var(--ink-2)" text-anchor="middle">COND</text>`;
+  g += `<path d="M${cx+106} 22h18" stroke="var(--rol)" stroke-width="2"/>`;
+  g += `<text x="298" y="19" font-family="var(--font-mono)" font-size="10" fill="var(--rol)" text-anchor="end">D</text>`;
+  g += `<text x="298" y="31" font-family="var(--font-mono)" font-size="9" fill="var(--ink-3)" text-anchor="end">x<tspan dy="2" font-size="7">D</tspan><tspan dy="-2">=${S.xD.toFixed(3)}</tspan></text>`;
+  g += `<path d="M${cx+89} 32v14H${cx-14}v${(top-46).toFixed(0)}" stroke="var(--rol)" stroke-width="1.6" fill="none" stroke-dasharray="4 3"/>`;
+  g += `<text x="${cx-18}" y="58" font-family="var(--font-mono)" font-size="9.5" fill="var(--rol)" text-anchor="end">L = R&#183;D</text>`;
+  // reboiler
+  g += `<path d="M${cx} ${bot}v22h64" stroke="var(--sol)" stroke-width="2" fill="none"/>`;
+  g += `<rect x="${cx+64}" y="${bot+12}" width="36" height="20" rx="3" fill="var(--surface-3)" stroke="var(--sol)" stroke-width="1.4"/>`;
+  g += `<text x="${cx+82}" y="${bot+26}" font-family="var(--font-mono)" font-size="9" fill="var(--ink-2)" text-anchor="middle">REB</text>`;
+  g += `<path d="M${cx+100} ${bot+22}h24" stroke="var(--sol)" stroke-width="2"/>`;
+  g += `<text x="298" y="${bot+19}" font-family="var(--font-mono)" font-size="10" fill="var(--sol)" text-anchor="end">B</text>`;
+  g += `<text x="298" y="${bot+31}" font-family="var(--font-mono)" font-size="9" fill="var(--ink-3)" text-anchor="end">x<tspan dy="2" font-size="7">B</tspan><tspan dy="-2">=${S.xB.toFixed(3)}</tspan></text>`;
+  // counts
+  const label = (!res.ok || !isFinite(res.N))
+    ? "no finite solution"
+    : `${trays} tray${trays===1?"":"s"} + partial reboiler`;
+  g += `<text x="${cx}" y="322" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-3)" text-anchor="middle">${label}${drawn<trays?" (26 shown)":""}</text>`;
+  g += `<defs><marker id="arwFeed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--qline)"/></marker></defs>`;
+  document.getElementById("colSvg").innerHTML = g;
+}
+</script>
+
+<script>
+"use strict";
+/* ============================================================== readouts === */
+const n2 = (v,d) => (v===null||v===undefined||!isFinite(v)) ? "&#8212;" : v.toFixed(d===undefined?2:d);
+
+function drawTiles(A){
+  const {R, rm, res, tot, fen} = A;
+  const b = res.ok ? res.b : null;
+  const trays = (res.ok && isFinite(res.N)) ? res.N - 1 : NaN;
+  const act = isFinite(trays) ? trays / S.Eo : NaN;
+  const bal = balances(isFinite(R)?R:1);
+  const stagesTxt = res.ok && isFinite(res.N) ? res.N.toFixed(1) : "&#8734;";
+
+  const t = [];
+  t.push(["Equilibrium stages", stagesTxt, "incl. reboiler", "hot wide"]);
+  t.push(["Trays in column", isFinite(trays)?trays.toFixed(1):"&#8734;", "", ""]);
+  t.push(["Actual trays at E&#8338;", isFinite(act)?Math.ceil(act):"&#8212;", "&#8968;"+n2(act,1)+"&#8969;", ""]);
+  t.push(["Reflux ratio R", S.refluxMode==="total"?"&#8734;":n2(R,3), "L/D", "cool"]);
+  t.push(["R minimum", rm===null?"&#8212;":n2(rm,3), "", ""]);
+  t.push(["R / R<sub>min</sub>", (rm&&isFinite(R))?n2(R/rm,2):"&#8212;", "", ""]);
+  t.push(["Feed stage", res.ok&&res.feedStage?res.feedStage:"&#8212;", "from top", ""]);
+  t.push(["N<sub>min</sub> stepped", tot.ok&&isFinite(tot.N)?n2(tot.N,1):"&#8734;", "total reflux", ""]);
+  t.push(["N<sub>min</sub> Fenske", fen?n2(fen.N,1):"&#8212;", fen?"&#945;&#772;="+n2(fen.aAvg,2):"", ""]);
+  t.push(["L/V rectifying", b?n2(b.sR,3):"&#8212;", "", ""]);
+  t.push(["L&#8242;/V&#8242; stripping", b?n2(b.sS,3):"&#8212;", "", ""]);
+  t.push(["D / F", n2(bal.D,3), "B/F = "+n2(bal.B,3), "wide"]);
+
+  document.getElementById("tiles").innerHTML = t.map(([k,v,u,cls])=>
+    `<div class="tile ${cls||""}"><span class="k">${k}</span><span class="v">${v}${u?`<span class="u">${u}</span>`:""}</span></div>`
+  ).join("");
+
+  let pill = `<span class="pill ok">converged</span>`;
+  if(!res.ok && res.why === "az") pill = `<span class="pill bad">azeotrope blocks it</span>`;
+  else if(!res.ok) pill = `<span class="pill bad">no solution</span>`;
+  else if(!isFinite(res.N)) pill = `<span class="pill bad">pinched</span>`;
+  else if(rm && isFinite(R) && R/rm < 1.05) pill = `<span class="pill warn">near R<sub>min</sub></span>`;
+  document.getElementById("statusPill").innerHTML = pill;
+}
+
+function drawTable(A){
+  const res = A.res;
+  let h = `<thead><tr><th>Stage</th><th>x&#8345;</th><th>y&#8345;</th><th>Section</th></tr></thead><tbody>`;
+  if(!res.ok || !res.stages.length){
+    h += `<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--ink-3)">no staircase to walk</td></tr>`;
+  } else {
+    res.stages.forEach(s=>{
+      const cls = [s.section, (res.feedStage===s.n?"feed":""), (s.reboiler?"reb":"")].filter(Boolean).join(" ");
+      const nm = s.reboiler ? `${s.n} &#183; reb` : s.n;
+      const sec = s.reboiler ? "reboiler" : (s.section==="rect"?"rectifying":"stripping");
+      h += `<tr class="${cls}"><td>${nm}</td><td>${s.x.toFixed(4)}</td><td>${s.y.toFixed(4)}</td><td>${sec}</td></tr>`;
+    });
+    if(!isFinite(res.N)) h += `<tr><td colspan="4" style="text-align:center;padding:10px;color:var(--stair)">pinched &#8212; steps stopped advancing</td></tr>`;
+  }
+  document.getElementById("stageTbl").innerHTML = h + "</tbody>";
+}
+
+/* --------------------------------------------------------- the narration --- */
+function narrate(A){
+  const {R, rm, res, tot, fen} = A;
+  const P = [];
+  const az = azeotropeBlock();
+
+  if(az !== null){
+    P.push(`<p><strong>This separation cannot be made in one simple column.</strong> The equilibrium curve
+      crosses the 45&#176; line at x &#8776; <span class="num">${az.toFixed(3)}</span>, between your bottoms and
+      distillate specs. Vapour and liquid have the same composition there, so no staircase can climb past it.
+      Perry: an azeotrope forms where the curve crosses the diagonal, and it <em>limits the separation that can be
+      obtained between components by simple distillation</em> &#8212; a feed at x&#8321;&#160;=&#160;0.25 on such a system can
+      produce no better overhead than the azeotropic composition.</p>
+      <div class="citeline"><span class="cite">Perry's CHAP13: Distillation</span></div>`);
+    document.getElementById("narrate").innerHTML = P.join("");
+    return;
+  }
+
+  const b = res.b;
+  if(b){
+    P.push(`<p>The rectifying line runs from <span class="num">(${S.xD.toFixed(3)}, ${S.xD.toFixed(3)})</span> on the
+      diagonal with slope L/V = <span class="num">${b.sR.toFixed(3)}</span>; the stripping line runs from
+      <span class="num">(${S.xB.toFixed(3)}, ${S.xB.toFixed(3)})</span> with slope L&#8242;/V&#8242; =
+      <span class="num">${b.sS.toFixed(3)}</span>. They meet on the q line at
+      <span class="num">(${res.P.x.toFixed(3)}, ${res.P.y.toFixed(3)})</span> &#8212; which is what the q line
+      <em>is</em>: the locus of all points where the two operating lines intersect.</p>`);
+  }
+
+  if(res.ok && isFinite(res.N)){
+    const trays = res.N - 1;
+    P.push(`<p>Walking the staircase down from x<sub>D</sub> takes <strong>${res.N.toFixed(1)} equilibrium
+      stages</strong> to reach x<sub>B</sub>. The partial reboiler is one of them, so
+      <span class="num">${trays.toFixed(1)}</span> stay in the column. That fraction is not rounding error &#8212;
+      Perry is explicit that <em>fractional equilibrium stages have meaning</em>, and that you divide by tray
+      efficiency <em>first</em> and round afterwards: at E&#8338; = ${S.Eo.toFixed(2)} that is
+      ${trays.toFixed(1)}&#8202;/&#8202;${S.Eo.toFixed(2)} = <span class="num">${(trays/S.Eo).toFixed(1)}</span> &#8594;
+      <strong>${Math.ceil(trays/S.Eo)} actual trays</strong>.</p>`);
+  } else if(res.ok){
+    P.push(`<p><strong>The staircase has pinched.</strong> The steps stopped making progress: an operating line has
+      run into the equilibrium curve, and Perry's definition of that condition is exact &#8212; the intersection
+      <em>produces a pinch point which contains a very large number of stages, and a zone of constant composition
+      is formed</em>. Raise the reflux and it will start walking again.</p>`);
+  }
+
+  if(rm !== null && isFinite(R) && S.refluxMode !== "total"){
+    const rr = R/rm;
+    let verdict;
+    if(rr < 1.1) verdict = `below the 1.1&#8211;1.5 &#215; R<sub>min</sub> band Perry gives for the total-cost
+      minimum &#8212; cheap to run, but the stage count is climbing fast`;
+    else if(rr <= 1.5) verdict = `inside the 1.1&#8211;1.5 &#215; R<sub>min</sub> band Perry gives for the
+      total-cost minimum, with the lower end appropriate when &#945; is close to 1`;
+    else verdict = `above Perry's 1.1&#8211;1.5 &#215; band. Ludwig notes a realistic reflux can run
+      1.5 to as much as 10 times the minimum &#8212; but every extra mole of reflux has to be boiled up again,
+      so the column gets fatter`;
+    P.push(`<p>You are running at R = <span class="num">${R.toFixed(3)}</span>, i.e.
+      <strong>${rr.toFixed(2)} &#215; R<sub>min</sub></strong> (<span class="num">${rm.toFixed(3)}</span>). That is
+      ${verdict}.</p>`);
+  }
+
+  if(tot.ok && isFinite(tot.N) && fen){
+    P.push(`<p>At total reflux the operating line collapses onto the diagonal and the staircase takes its shortest
+      possible route: <strong>${tot.N.toFixed(1)} stages</strong>. Fenske's equation, using the geometric-mean
+      relative volatility &#945;&#772; = <span class="num">${fen.aAvg.toFixed(3)}</span> from the curve at
+      x<sub>D</sub> and x<sub>B</sub>, gives <span class="num">${fen.N.toFixed(1)}</span> &#8212; the same limit
+      reached algebraically instead of graphically.</p>`);
+  }
+
+  if(S.feedMode === "man"){
+    const auto = (function(){ const k=S.feedMode; S.feedMode="opt";
+      const r=step(R, S.refluxMode==="total"); S.feedMode=k; return r; })();
+    const optN = auto.ok && auto.feedStage ? auto.feedStage : null;
+    let verdict;
+    if(!isFinite(res.N)){
+      verdict = `and it has <strong>pinched the column out entirely</strong>. Switching to the stripping line
+        while you are still to the right of the q line puts you on a line that runs <em>above</em> the rectifying
+        one &#8212; into the equilibrium curve &#8212; and the steps stop advancing. Feeding too high is not
+        merely wasteful; it is infeasible.`;
+    } else if(optN && S.NF > optN){
+      verdict = `${res.N.toFixed(1)} stages against ${auto.N.toFixed(1)} at the optimum stage ${optN} &#8212;
+        <strong>${(res.N-auto.N).toFixed(1)} stages thrown away</strong>. This is Perry's mislocated feed exactly:
+        one that <em>requires one to remain with an operating line until it closely approaches the equilibrium
+        curve</em>, which is <em>very wasteful insofar as the effectiveness of the stages is concerned</em>. Look at
+        how the steps crowd together just above the q line.`;
+    } else {
+      verdict = `which is the optimum. Perry's rule is mechanical: at each step use <em>the operating line farthest
+        from the equilibrium curve</em>, and on this diagram that means switching the moment you cross the q line.`;
+    }
+    P.push(`<p>You have placed the feed on stage ${S.NF} by hand, ${verdict}</p>
+      <p>One caution before you optimise a real column with this: when you are <em>modelling</em> a column that
+      already exists, Perry says the feed stage on the diagram <em>should correspond as closely as possible to the
+      actual feed tray</em>. Then you are diagnosing, not designing, and the waste is the finding.</p>`);
+  }
+
+  P.push(`<div class="citeline">
+    <span class="cite">Perry's CHAP13: Distillation</span>
+    <span class="cite">Ludwig, Vol.2 pp.33-35</span>
+    <span class="cite">Ludwig, Vol.2 pp.61-63</span></div>`);
+  document.getElementById("narrate").innerHTML = P.join("");
+}
+
+/* ================================================================ lesson === */
+const LESSON = [
+{ t:"Two axes and a curve",
+  cite:"Perry's CHAP13: Distillation",
+  h:`<p>Everything in this method happens on one square plot: liquid composition <em>x</em> across,
+     vapour composition <em>y</em> up, both as mole fraction of the <strong>light key</strong> &#8212; the component
+     you want overhead. Perry picks this diagram deliberately: of all the ways to show a binary separation,
+     <em>the x&#8211;y diagram is the most convenient</em> for seeing what each design variable does.</p>
+     <p>The curve is the physics. Every point on it is a vapour and a liquid actually at equilibrium with each
+     other. When relative volatility is roughly constant you can draw it from one number:</p>
+     <div class="eq"><span class="f">y = &#945;x / [1 + (&#945; &#8722; 1)x]</span><span class="ref">Perry Eq. (13-20)</span></div>
+     <p>&#945; is the volatility of one component divided by the other, <span class="num">&#945; = y&#8321;x&#8322;/y&#8322;x&#8321;</span>,
+     and Ludwig is blunt about what it means: it is always 1 or greater, and <em>the greater the value of &#945;,
+     the easier will be the desired separation</em>. The 45&#176; line is not physics &#8212; it is a construction
+     line, the place where y equals x.</p>`,
+  try:{ lab:"Try it", txt:"Drag &#945; from 6 down toward 1.05. The curve deflates onto the 45° line. That collapsing gap is the entire driving force you have to work with.", btn:"Set &#945; = 1.15", act:()=>{ S.model="alpha"; S.alpha=1.15; } },
+  cites:["Perry's CHAP13: Distillation","Ludwig, Vol.2 pp.35-37"],
+  enter:()=>{ S.model="alpha"; S.alpha=2.40; S.show.q=false; S.show.min=false; S.eta=1; }
+},
+{ t:"Why the operating lines are straight",
+  cite:"Perry's CHAP13: Distillation",
+  h:`<p>A real column obeys mass <em>and</em> energy balances, and energy balances are curved. McCabe and Thiele's
+     move was to assume them away. Perry states the assumption and its price plainly: the lines
+     <em>are made straight (and the need for the energy balance obviated) by the assumption of constant molar
+     overflow</em> &#8212; liquid flow is taken as constant from tray to tray within each section, and if liquid
+     is constant so is vapour.</p>
+     <p>That single assumption is really several: equal molar heats of vaporisation for the two components
+     (the important one), adiabatic operation with no heat leaks, and no heat of mixing or sensible-heat effects.
+     Perry notes these <em>are most closely approximated for close-boiling isomers</em>. That is the honest
+     boundary of this method &#8212; for a wide-boiling pair with mismatched latent heats, the straight lines are
+     a convenient lie and you reach for an enthalpy-composition construction instead.</p>
+     <p>What you buy with it: every material balance becomes a straight line you can draw with a ruler.</p>`,
+  try:{ lab:"Keep in mind", txt:"Nothing on screen changes here — but every straight line you are about to draw rests on this assumption. When a column model disagrees with the plant, this is the first place to look.", btn:null },
+  cites:["Perry's CHAP13: Distillation"],
+  enter:()=>{ S.show.q=false; S.show.min=false; }
+},
+{ t:"The rectifying operating line",
+  cite:"Perry's CHAP13: Distillation",
+  h:`<p>Cut the column anywhere above the feed and balance the light key across the cut. What comes out is a
+     straight line relating the vapour rising past the cut to the liquid falling past it:</p>
+     <div class="eq"><span class="f">y&#8345; = (L/V)&#183;x&#8345;&#8330;&#8321; + D&#183;x&#8332;/V</span><span class="ref">Perry Eq. (13-21)</span></div>
+     <p>Slope L/V, intercept D&#183;x<sub>D</sub>/V. Ludwig calls that slope the <em>internal</em> reflux ratio and
+     ties it to the external one you actually set on the plant, R = L/D:</p>
+     <div class="eq"><span class="f">L/V = R/(1 + R)&#8195;and&#8195;R = (L/V) / [1 &#8722; (L/V)]</span><span class="ref">Perry Eq. (13-25)</span></div>
+     <p>You never need the intercept to draw it. Put y = x in the equation and it reduces to x = x<sub>D</sub>:
+     <strong>the top operating line always intersects the diagonal at the distillate composition</strong>. One
+     point, one slope, done.</p>`,
+  try:{ lab:"Try it", txt:"Switch reflux to “Set R directly” and sweep it. The line pivots about the fixed point (xᴰ, xᴰ) — high R swings it toward the diagonal, low R drops it toward the curve.", btn:"Sweep R", act:()=>{ S.refluxMode="abs"; S.R=1.2; } },
+  cites:["Perry's CHAP13: Distillation","Ludwig, Vol.2 pp.61-63"],
+  enter:()=>{ S.show.q=false; S.show.min=false; S.refluxMode="ratio"; S.ratio=1.5; }
+},
+{ t:"The stripping operating line",
+  cite:"Perry's CHAP13: Distillation",
+  h:`<p>Do the same below the feed, around the bottom of the column, and you get its mirror image:</p>
+     <div class="eq"><span class="f">y&#7745; = (L&#8242;/V&#8242;)&#183;x&#7745;&#8330;&#8321; &#8722; B&#183;x&#8331;/V&#8242;</span><span class="ref">Perry Eq. (13-24)</span></div>
+     <p>Primes mark the flows below the feed, which are not the same as above it. And by the same trick as before,
+     <strong>the bottom operating line always intersects the diagonal at x<sub>B</sub></strong> &#8212; with one
+     exception Perry flags: columns where open steam is introduced at the bottom instead of a reboiler.</p>
+     <p>Its slope is greater than 1, because below the feed there is more liquid than vapour. Above the feed the
+     slope is less than 1. That difference in slope is the whole reason the column has two sections.</p>`,
+  try:{ lab:"Try it", txt:"Drag x₈ toward zero. The stripping line's anchor slides down the diagonal and the line gets longer and shallower — more stripping work, more stages down there.", btn:"Set x₈ = 0.01", act:()=>{ S.xB=0.01; } },
+  cites:["Perry's CHAP13: Distillation"],
+  enter:()=>{ S.show.q=false; S.show.min=false; }
+},
+{ t:"The q line, and what the feed is carrying",
+  cite:"Perry's CHAP13: Distillation",
+  h:`<p>The two operating lines have to meet, and where they meet is set by the feed's thermal condition, packaged
+     into one number q. Perry defines it as the energy needed to convert one mole of feed to saturated vapour,
+     divided by the molar heat of vaporisation; Ludwig words it as the heat required to vaporise one mole of feed
+     at feed-tray conditions over the latent heat of the feed. Same quantity, and it is really a statement about
+     how the feed splits when it lands:</p>
+     <div class="eq"><span class="f">L&#8242; = L + qF</span><span class="ref">V = V&#8242; + (1 &#8722; q)F</span></div>
+     <p>Subtract one operating line from the other and the q line falls out:</p>
+     <div class="eq"><span class="f">y = [q/(q &#8722; 1)]&#183;x &#8722; x&#7523;/(q &#8722; 1)</span><span class="ref">Perry Eq. (13-28)</span></div>
+     <p>It passes through x<sub>F</sub> on the diagonal, and its slope is q/(q &#8722; 1). Five cases, and the slope
+     does something dramatic across them &#8212; subcooled liquid q &gt; 1 (steep, leaning right), bubble-point
+     liquid q = 1 (vertical), partially flashed 1 &gt; q &gt; 0 (leaning left), saturated vapour q = 0
+     (horizontal), superheated vapour q &lt; 0 (shallow positive again).</p>`,
+  try:{ lab:"Try it", txt:"Step through the five feed-condition buttons and watch the q line rotate through vertical. Then notice the meeting point of the two operating lines travelling with it.", btn:"Saturated vapour feed", act:()=>{ S.q=0; } },
+  cites:["Perry's CHAP13: Distillation","Ludwig, Vol.2 pp.33-35"],
+  enter:()=>{ S.show.q=true; S.show.min=false; S.q=1; }
+},
+{ t:"Stepping off the stages",
+  cite:"Perry's CHAP13: Distillation",
+  h:`<p>Now the construction that gives the method its name. Start at (x<sub>D</sub>, x<sub>D</sub>) and alternate
+     between the two curves you have drawn:</p>
+     <p><strong>Horizontal to the equilibrium curve.</strong> A point (y&#8345;, x&#8345;) on the curve <em>is</em>
+     equilibrium stage n &#8212; the vapour and liquid leaving that tray.<br>
+     <strong>Vertical to the operating line.</strong> Perry's reasoning is worth holding onto: a horizontal line at
+     y&#8345; must pass through (y&#8345;, x&#8345;&#8330;&#8321;) on the operating line <em>since y&#8345; and
+     x&#8345;&#8330;&#8321; represent passing streams</em>. The operating line is nothing but the locus of all
+     possible pairs of passing streams in that section.</p>
+     <p>Each corner is one theoretical stage. Count them down to x<sub>B</sub>. The last one is the partial
+     reboiler, which Perry treats as an equilibrium stage in its own right &#8212; so trays in the column are the
+     stage count minus one.</p>`,
+  try:{ lab:"Try it", txt:"Turn on stage numbers and follow the staircase down. Every horizontal run is a tray doing its work; every vertical drop is the material balance handing the stream to the next tray.", btn:"Show the numbers", act:()=>{ S.show.lbl=true; } },
+  cites:["Perry's CHAP13: Distillation"],
+  enter:()=>{ S.show.q=true; S.show.min=false; S.show.lbl=true; S.refluxMode="ratio"; S.ratio=1.35; }
+},
+{ t:"Where the feed belongs",
+  cite:"Perry's CHAP13: Distillation",
+  h:`<p>You have two operating lines and a choice at every step of which one to drop to. That choice is the feed
+     stage, and there is a right answer. Perry defines the optimum as the location that gives the widest separation
+     for a fixed number of stages &#8212; or, equivalently, the fewest stages for a fixed separation &#8212; and
+     then gives a rule you can apply without thinking:</p>
+     <blockquote class="hb">Either of these criteria will always be satisfied if the operating line farthest from
+     the equilibrium curve is used in each step.</blockquote>
+     <p>Which, on this diagram, means: switch lines the moment you cross the q line. Not before, not after.</p>
+     <p>Get it wrong and Perry does not mince words &#8212; a badly mislocated feed, one that <em>requires one to
+     remain with an operating line until it closely approaches the equilibrium curve</em>, is <em>very wasteful
+     insofar as the effectiveness of the stages is concerned</em>. One caution: when you are modelling a column
+     that already exists, the feed stage on the diagram should match the real feed tray, however wasteful it is.
+     You are not designing then, you are diagnosing.</p>`,
+  try:{ lab:"Try it", txt:"Switch to “Place it myself” and drag the feed stage away from the optimum. Watch the total stage count climb and the staircase crowd itself against the curve.", btn:"Place the feed too low", act:()=>{ const o=(ANS&&ANS.res.feedStage)||7; S.feedMode="man"; S.NF=Math.min(40,o+4); } },
+  cites:["Perry's CHAP13: Distillation"],
+  enter:()=>{ S.show.q=true; S.show.min=false; S.feedMode="opt"; }
+},
+{ t:"Total reflux: the fewest stages possible",
+  cite:"Perry's CHAP13: Distillation",
+  h:`<p>Take away the feed and both products. Return every drop of condensed overhead to the top tray and boil
+     everything that reaches the reboiler. Now F, D and B are all zero, so L = V everywhere, the slope is exactly
+     1, and Perry's conclusion follows: <em>the operating line must coincide with the diagonal throughout the
+     column</em>.</p>
+     <p>The operating lines are now as far from the equilibrium curve as they can ever get, so the steps are as big
+     as they can ever be. <strong>Total reflux gives the minimum number of stages for a given separation.</strong>
+     Ludwig calls it the limiting condition and <em>a convenient measure of the complexity or difficulty of
+     separation</em> &#8212; with zero product and infinite heat duty, which is why nobody runs there on purpose
+     except during a test.</p>
+     <p>You do not have to step it off. Fenske gives the same answer algebraically:</p>
+     <div class="eq"><span class="f">N&#7504;&#7522;&#8345; = log[(x&#7496;/(1&#8722;x&#7496;))&#183;((1&#8722;x&#7524;)/x&#7524;)] / log &#945;&#772;</span><span class="ref">Ludwig Eq. (8-29)</span></div>
+     <p>Ludwig warns that when &#945; varies much through the column the plain average misleads and the geometric
+     mean should be used &#8212; which is what the readout does, taking &#945; from the curve at each end.</p>`,
+  try:{ lab:"Try it", txt:"Switch reflux to Total, then compare the stepped Nₘᵢₙ tile against the Fenske tile. Two routes to the same limit — if they disagree badly, α is not constant enough for Fenske.", btn:"Go to total reflux", act:()=>{ S.refluxMode="total"; S.show.tot=true; } },
+  cites:["Perry's CHAP13: Distillation","Ludwig, Vol.2 pp.33-35","Ludwig, Vol.2 pp.92-95"],
+  enter:()=>{ S.show.q=true; S.show.min=false; S.show.tot=true; }
+},
+{ t:"Minimum reflux: the pinch",
+  cite:"Perry's CHAP13: Distillation",
+  h:`<p>Now push the other way. Perry's definition is a limit, not an operating point: the minimum reflux ratio is
+     <em>that ratio which if decreased by an infinitesimal amount would require an infinite number of stages</em>
+     to make a specified separation &#8212; and it only means anything if you have fixed the separation and left
+     the stage count free.</p>
+     <p>Geometrically: as R falls, both operating lines swing upward, pivoting about the fixed points
+     x<sub>B</sub> and x<sub>D</sub> on the diagonal, until one or both touch the equilibrium curve. For an
+     ordinary curve that contact happens at the q line. But Perry flags the case that catches people out &#8212;
+     when a curve <em>dips down closer to the diagonal at higher concentrations</em>, the upper operating line can
+     make contact <em>before its intersection point on the q line reaches the equilibrium curve</em>. That is a
+     tangent pinch, and it puts R<sub>min</sub> higher than the q-line construction would suggest.</p>
+     <p>Wherever contact happens, the steps stop advancing: a pinch point <em>which contains a very large number of
+     stages</em>, and a zone of constant composition. For a binary, Ludwig places that zone adjacent to the feed
+     plate.</p>
+     <p>Ludwig's graphical shortcut, when the pinch does sit on the q line, reads two numbers off the plot:</p>
+     <div class="eq"><span class="f">(L/D)&#7504;&#7522;&#8345; = (x&#7496; &#8722; y&#7580;) / (y&#7580; &#8722; x&#7580;)</span></div>
+     <p>where y<sub>c</sub>, x<sub>c</sub> are read at the intersection of the q line with the equilibrium curve.
+     This app instead shrinks R until an operating line first touches the curve anywhere, so it finds tangent
+     pinches too.</p>`,
+  try:{ lab:"Try it", txt:"Set R/Rₘᵢₙ to 1.01. The staircase crowds into the pinch circle and the stage count runs away. Then try the azeotropic model — the pinch can move off the q line entirely.", btn:"Crowd the pinch", act:()=>{ S.refluxMode="ratio"; S.ratio=1.02; } },
+  cites:["Perry's CHAP13: Distillation","Ludwig, Vol.2 pp.47-49","Ludwig, Vol.2 pp.81-82"],
+  enter:()=>{ S.show.q=true; S.show.min=true; S.refluxMode="ratio"; S.ratio=1.15; S.show.tot=false; }
+},
+{ t:"Choosing the reflux you will actually run",
+  cite:"Perry's CHAP13: Distillation",
+  h:`<p>You now have both fences. Infinite stages at R<sub>min</sub>, infinite reflux at N<sub>min</sub>, and the
+     real column somewhere between. Perry puts the answer in a band: on the total-cost curve, <em>the minimum will
+     generally occur at an operating reflux ratio of from 1.1 to 1.5 times the minimum</em>, with the lower value
+     when relative volatility is close to 1. Ludwig lands in the same place &#8212; about 1.1 to 1.5 times minimum
+     <em>will usually give practical results</em>.</p>
+     <p>But Ludwig also flags the services where that band does not apply. When R<sub>min</sub> itself is tiny, he
+     notes it is <em>not unusual to select an operating reflux ratio ten, or even fifty times such a low
+     minimum</em>, and that a realistic reflux may run 1.5 to as much as 10 times minimum. The trade is physical,
+     not just financial: <em>the larger the reflux value down the column the more vapor has to be boiled up, and
+     the greater will be the required column diameter</em>. Reflux you send down you must boil again.</p>
+     <p>And the warning worth internalising, from Ludwig: <em>as the reflux ratio comes down approaching the
+     minimum, the number of theoretical and then corresponding actual trays must increase</em>. The curve is not
+     symmetric &#8212; the penalty for shaving reflux gets brutal near the pinch.</p>`,
+  try:{ lab:"Try it", txt:"Sweep R/Rₘᵢₙ from 1.05 up to 3 and watch the stage tile. Most of the stages you save are bought in the first few percent above minimum; after that you are paying reflux for very little.", btn:"Sit at 1.3 × Rₘᵢₙ", act:()=>{ S.refluxMode="ratio"; S.ratio=1.3; } },
+  cites:["Perry's CHAP13: Distillation","Ludwig, Vol.2 pp.35-37","Ludwig, Vol.2 pp.61-63"],
+  enter:()=>{ S.show.q=true; S.show.min=true; S.refluxMode="ratio"; S.ratio=1.3; }
+},
+{ t:"From equilibrium stages to trays you can buy",
+  cite:"Perry's CHAP13: Distillation",
+  h:`<p>Real trays do not reach equilibrium. The Murphree vapour efficiency says how far along they get:</p>
+     <div class="eq"><span class="f">&#951; = (y&#8345; &#8722; y&#8345;&#8331;&#8321;) / (y*&#8345; &#8722; y&#8345;&#8331;&#8321;)</span><span class="ref">Perry Eq. (13-29)</span></div>
+     <p>where y*<sub>n</sub> is the value read off the true equilibrium curve. On this diagram it has a beautifully
+     direct construction: draw a <strong>pseudo-equilibrium curve</strong> the fraction &#951; of the way up, on a
+     vertical line, from the operating line to the true curve, and step against <em>that</em>. Now the steps are
+     actual trays, not equilibrium stages. Perry keeps the true curve for the reboiler, which is assumed to be an
+     equilibrium stage &#8212; and this app does the same.</p>
+     <p>The trap: Perry states that applying a constant efficiency stage by stage <em>will not give, in general,
+     the same answer as obtained when the number of equilibrium stages is divided by the same efficiency
+     factor</em>. Two different calculations. Run both sliders and compare the tiles.</p>
+     <p>For the overall route, Ludwig's definition is simply E<sub>o</sub> = theoretical trays / actual trays, and
+     order matters &#8212; Perry's worked case divides 11.4 stages by 0.8 to get 14.3 and <em>then</em> rounds to
+     15. Round first and you lose a tray you needed. Perry puts well-designed distillation trays typically at
+     40 to 120 percent, the high end reached in some large-diameter towers through a cross-flow effect.</p>
+     <p>If you want a number rather than a guess, Kessler and Wankat's fit to O'Connell's data:</p>
+     <div class="eq"><span class="f">E&#8338; = 0.54159 &#8722; 0.28531&#183;log&#8321;&#8320;(&#945;&#956;)</span><span class="ref">Ludwig Eq. (8-74)</span></div>
+     <p>with &#956; the liquid viscosity in centipoise. Ludwig reports it fitting the data generally within about
+     &#177;10%, and cautions that empirical efficiency correlations applied to new systems are unpredictable, with
+     some methods off by 15&#8211;40%.</p>`,
+  try:{ lab:"Try it", txt:"Drop the Murphree slider to 0.6. A dashed pseudo-equilibrium curve appears between the operating lines and the true curve, and every step gets smaller. Compare that count against dividing by Eₒ.",
+        btn:"Set η = 0.6", act:()=>{ S.eta=0.6; S.show.pseudo=true; } },
+  cites:["Perry's CHAP13: Distillation","Ludwig, Vol.2 pp.54-56","Ludwig, Vol.2 pp.56-57","Ludwig, Vol.2 pp.53-55"],
+  enter:()=>{ S.show.q=true; S.show.min=false; S.show.pseudo=true; S.eta=1; }
+},
+{ t:"Where the method stops: azeotropes",
+  cite:"Perry's CHAP13: Distillation",
+  h:`<p>Perry sorts binary equilibrium curves into three kinds. Curve A is the well-behaved case you have been
+     working with, where one component stays more volatile across the whole range. Curve B is the one that turns:
+     the component that is more volatile at low x becomes <em>less</em> volatile at high x, and where the curve
+     crosses the 45&#176; diagonal, vapour and liquid have the same composition. That is a homogeneous azeotrope.
+     Ethanol&#8211;water is Perry's named example. Curve C does the same thing with two liquid phases.</p>
+     <p>The consequence is hard: <em>an azeotrope limits the separation that can be obtained between components by
+     simple distillation.</em> Perry's illustration &#8212; on such a system a feed at x&#8321; = 0.25 can produce
+     no better overhead than the azeotropic composition, and a feed at x&#8321; = 0.9 no bottoms lower than it.
+     No amount of reflux or trays gets you past a point where y = x, because at that point the staircase has no
+     step left to take.</p>
+     <p>Switch the model to <strong>Azeotropic</strong> and set x<sub>D</sub> above the crossing. The app will
+     refuse to converge and tell you why &#8212; which is the correct answer, not a failure.</p>
+     <p>One more limit worth knowing: near the top and bottom corners the operating and equilibrium lines crowd
+     together and graphical accuracy dies. Ludwig's own worked ammonia&#8211;water example carries the note
+     <em>&#8220;graphical accuracy stops at tray no. 6&#8221;</em> and finishes the count algebraically. Perry's
+     answer is to replot the crowded end on log-log coordinates. This app's zoom buttons let you see the crowding
+     for yourself.</p>`,
+  try:{ lab:"Try it", txt:"Load the azeotropic curve, then push xᴰ past 0.89 and watch the app refuse. Then zoom to the top end at a normal α and see how little room there is up there.", btn:"Load the azeotropic curve", act:()=>{ S.model="vanlaar"; S.xD=0.80; S.xF=0.30; S.xB=0.02; } },
+  cites:["Perry's CHAP13: Distillation","Ludwig, Vol.2 pp.79-81"],
+  enter:()=>{ S.show.q=true; S.show.min=true; }
+}
+];
+</script>
+
+<script>
+"use strict";
+/* ================================================================= wiring == */
+const $ = id => document.getElementById(id);
+let ANS = null;
+
+function flash(msg){
+  const el = $("flash");
+  el.innerHTML = msg; el.classList.add("on");
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove("on"), 1900);
+}
+
+/* -------------------------------------------------------------- controls -- */
+function syncControls(){
+  $("rAlpha").value = S.alpha; $("vAlpha").textContent = S.alpha.toFixed(2);
+  $("rA12").value = S.A12; $("vA12").textContent = S.A12.toFixed(2);
+  $("rA21").value = S.A21; $("vA21").textContent = S.A21.toFixed(2);
+  $("rBeta").value = S.beta; $("vBeta").textContent = S.beta.toFixed(2);
+  $("rXF").value = S.xF; $("vXF").textContent = S.xF.toFixed(3);
+  $("rXD").value = S.xD; $("vXD").textContent = S.xD.toFixed(3);
+  $("rXB").value = S.xB; $("vXB").textContent = S.xB.toFixed(3);
+  $("rQ").value = S.q;  $("vQ").textContent  = S.q.toFixed(2);
+  $("rRat").value = S.ratio; $("vRat").textContent = S.ratio.toFixed(2);
+  $("rR").value = S.R;   $("vR").textContent = S.R.toFixed(2);
+  $("rNF").value = S.NF; $("vNF").textContent = S.NF;
+  $("rEta").value = S.eta; $("vEta").textContent = S.eta.toFixed(2);
+  $("rEo").value = S.Eo;  $("vEo").textContent = S.Eo.toFixed(2);
+  $("cQ").checked = S.show.q; $("cMin").checked = S.show.min;
+  $("cTot").checked = S.show.tot; $("cPseudo").checked = S.show.pseudo;
+  $("cLbl").checked = S.show.lbl;
+
+  const qh = S.q > 1 ? "Subcooled liquid &#8212; q &gt; 1. The feed condenses vapour on the feed tray."
+    : Math.abs(S.q-1) < 1e-9 ? "Saturated liquid at its bubble point &#8212; q = 1. The q line is vertical."
+    : S.q > 0 ? "Partially flashed &#8212; 1 &gt; q &gt; 0. Part liquid, part vapour."
+    : Math.abs(S.q) < 1e-9 ? "Saturated vapour &#8212; q = 0. The q line is horizontal."
+    : "Superheated vapour &#8212; q &lt; 0. The feed vaporises liquid off the feed tray.";
+  $("qHint").innerHTML = qh + `<br>Slope of the q line = q/(q&#8722;1) = ` +
+    (Math.abs(S.q-1)<1e-9 ? "&#8734; (vertical)" : (S.q/(S.q-1)).toFixed(3));
+
+  const aRef = S.model === "alpha" ? S.alpha : (alphaAt(S.xF) || 2);
+  const eoEst = oconnell(aRef, 0.25);
+  $("eoHint").innerHTML =
+    `Ludwig: E<sub>o</sub> = theoretical trays / actual trays. Kessler &amp; Wankat's fit to O'Connell, ` +
+    `E<sub>o</sub> = 0.54159 &#8722; 0.28531 log&#8321;&#8320;(&#945;&#956;), gives ` +
+    `<b>${(eoEst*100).toFixed(0)}%</b> at &#945;&nbsp;=&nbsp;${aRef.toFixed(2)} and &#956;&nbsp;=&nbsp;0.25&nbsp;cP ` +
+    `(&#177;10% on Ludwig's data). Perry: well-designed trays typically 40&#8211;120%.`;
+
+  $("modelAlpha").classList.toggle("hidden", S.model !== "alpha");
+  $("modelVanlaar").classList.toggle("hidden", S.model !== "vanlaar");
+  $("modelData").classList.toggle("hidden", S.model !== "data");
+  $("fldRatio").classList.toggle("hidden", S.refluxMode !== "ratio");
+  $("fldAbs").classList.toggle("hidden", S.refluxMode !== "abs");
+  $("fldFeedStage").classList.toggle("hidden", S.feedMode !== "man");
+  segSync("modelSeg","model",S.model); segSync("refluxSeg","mode",S.refluxMode);
+  segSync("feedSeg","feed",S.feedMode); segSync("zoomSeg","zoom",S.zoom.join(","));
+  document.querySelectorAll("#qSeg button").forEach(b=>
+    b.setAttribute("aria-pressed", Math.abs(parseFloat(b.dataset.q)-S.q) < 1e-9));
+}
+function segSync(id, key, val){
+  document.querySelectorAll("#"+id+" button").forEach(b=>
+    b.setAttribute("aria-pressed", b.dataset[key] === val));
+}
+
+function render(){
+  // keep specs physically ordered
+  if(S.xD <= S.xF + 0.01) S.xD = Math.min(0.995, S.xF + 0.01);
+  if(S.xB >= S.xF - 0.005) S.xB = Math.max(0.002, S.xF - 0.005);
+  syncControls();
+  ANS = solve();
+  drawPlot(ANS); drawLegend(); drawTiles(ANS); drawTable(ANS); drawColumn(ANS); narrate(ANS);
+}
+
+function bindRange(id, key, dec){
+  $(id).addEventListener("input", e => { S[key] = parseFloat(e.target.value); render(); });
+}
+["rAlpha:alpha","rA12:A12","rA21:A21","rBeta:beta","rXF:xF","rXD:xD","rXB:xB",
+ "rQ:q","rRat:ratio","rR:R","rEta:eta","rEo:Eo"].forEach(s=>{
+  const [id,key] = s.split(":"); bindRange(id,key);
+});
+$("rNF").addEventListener("input", e => { S.NF = parseInt(e.target.value,10); render(); });
+
+document.querySelectorAll("#modelSeg button").forEach(b=>b.onclick=()=>{ S.model=b.dataset.model; render(); });
+document.querySelectorAll("#refluxSeg button").forEach(b=>b.onclick=()=>{ S.refluxMode=b.dataset.mode; render(); });
+document.querySelectorAll("#feedSeg button").forEach(b=>b.onclick=()=>{ S.feedMode=b.dataset.feed; render(); });
+document.querySelectorAll("#qSeg button").forEach(b=>b.onclick=()=>{ S.q=parseFloat(b.dataset.q); render(); });
+document.querySelectorAll("#zoomSeg button").forEach(b=>b.onclick=()=>{
+  S.zoom = b.dataset.zoom.split(",").map(Number); render();
+});
+[["cQ","q"],["cMin","min"],["cTot","tot"],["cPseudo","pseudo"],["cLbl","lbl"]].forEach(([id,k])=>{
+  $(id).addEventListener("change", e => { S.show[k] = e.target.checked; render(); });
+});
+$("taData").value = S.dataPts.map(p=>p[0].toFixed(3)+", "+p[1].toFixed(3)).join("\n");
+$("taData").addEventListener("input", e=>{
+  const pts = e.target.value.split(/\n+/).map(l=>l.split(/[,\s]+/).map(Number))
+    .filter(p=>p.length>=2 && isFinite(p[0]) && isFinite(p[1]))
+    .map(p=>[Math.min(1,Math.max(0,p[0])), Math.min(1,Math.max(0,p[1]))])
+    .sort((a,b)=>a[0]-b[0]);
+  if(pts.length < 2) return;
+  if(pts[0][0] > 0) pts.unshift([0,0]);
+  if(pts[pts.length-1][0] < 1) pts.push([1,1]);
+  S.dataPts = pts; render();
+});
+
+/* ---------------------------------------------------------------- lesson -- */
+function drawLesson(){
+  const L = LESSON[S.step];
+  $("lsTitle").textContent = L.t;
+  $("lsBody").innerHTML = L.h +
+    `<div class="citeline">` + L.cites.map(c=>`<span class="cite">${c}</span>`).join("") + `</div>`;
+  $("lessonCiteTop").textContent = "step " + (S.step+1) + " of " + LESSON.length;
+  $("lsProg").textContent = (S.step+1) + " / " + LESSON.length;
+  $("lsPrev").disabled = S.step === 0;
+  $("lsNext").disabled = S.step === LESSON.length - 1;
+  const T = L.try;
+  $("lsTry").innerHTML = `<span class="lab">${T.lab}</span><p>${T.txt}</p>` +
+    (T.btn ? `<button class="ghost" id="lsAct">${T.btn}</button>` : "");
+  if(T.btn) $("lsAct").onclick = ()=>{ T.act(); render(); flash("Applied &#183; " + T.btn.replace(/<[^>]+>/g,"")); };
+  $("stepDots").innerHTML = LESSON.map((l,i)=>
+    `<button data-i="${i}" class="${i<S.step?'done':''}" ${i===S.step?'aria-current="step"':''}
+      title="${l.t.replace(/"/g,'')}">${i+1}</button>`).join("");
+  document.querySelectorAll("#stepDots button").forEach(b=>b.onclick=()=>gotoStep(+b.dataset.i));
+}
+function gotoStep(i){
+  S.step = Math.min(LESSON.length-1, Math.max(0,i));
+  const e = LESSON[S.step].enter; if(e) e();
+  drawLesson(); render();
+}
+$("lsPrev").onclick = ()=>gotoStep(S.step-1);
+$("lsNext").onclick = ()=>gotoStep(S.step+1);
+
+/* ------------------------------------------------------------ presets ----- */
+const PRESETS = {
+  bt:   {model:"alpha", alpha:2.40, xF:0.50, xD:0.95, xB:0.05, q:1.0, refluxMode:"ratio", ratio:1.5, feedMode:"opt", eta:1, Eo:0.70},
+  lud15:{model:"alpha", alpha:2.40, xF:0.50, xD:0.95, xB:0.05, q:1.5, refluxMode:"ratio", ratio:1.5, feedMode:"opt", eta:1, Eo:0.70},
+  lud0: {model:"alpha", alpha:2.40, xF:0.50, xD:0.95, xB:0.05, q:0.0, refluxMode:"ratio", ratio:1.5, feedMode:"opt", eta:1, Eo:0.70},
+  ludm: {model:"alpha", alpha:2.40, xF:0.50, xD:0.95, xB:0.05, q:-1.5,refluxMode:"ratio", ratio:1.5, feedMode:"opt", eta:1, Eo:0.70},
+  tough:{model:"alpha", alpha:1.15, xF:0.40, xD:0.98, xB:0.02, q:1.0, refluxMode:"ratio", ratio:1.2, feedMode:"opt", eta:1, Eo:0.60},
+  azeo: {model:"vanlaar", A12:1.65, A21:0.95, beta:2.27, xF:0.20, xD:0.80, xB:0.01, q:1.0, refluxMode:"ratio", ratio:1.4, feedMode:"opt", eta:1, Eo:0.60},
+  azeoX:{model:"vanlaar", A12:1.65, A21:0.95, beta:2.27, xF:0.30, xD:0.95, xB:0.02, q:1.0, refluxMode:"ratio", ratio:1.4, feedMode:"opt", eta:1, Eo:0.60},
+  murph:{model:"alpha", alpha:2.40, xF:0.50, xD:0.95, xB:0.05, q:1.0, refluxMode:"ratio", ratio:1.5, feedMode:"opt", eta:0.55, Eo:0.55}
+};
+function loadPreset(k, note){
+  Object.assign(S, PRESETS[k]);
+  S.show.q = true; S.show.min = true; S.zoom = [0,1];
+  showView("explore"); render();
+  if(note) flash(note);
+}
+
+/* ------------------------------------------------------------- examples --- */
+const EXAMPLES = [
+{ k:"lud0", h:"Ludwig Example 8&#8209;11 &#183; saturated&#8209;vapour feed",
+  meta:"&#945; = 2.40 &#183; x<sub>F</sub> <b>0.50</b> &#183; x<sub>D</sub> <b>0.95</b> &#183; x<sub>B</sub> <b>0.05</b> &#183; q <b>0</b>",
+  p:`Ludwig works the same benzene&#8211;toluene split at three feed conditions, reading y<sub>c</sub> and x<sub>c</sub>
+     off the plot at the q&#8209;line intersection. For q = 0 he reads y<sub>c</sub> = 0.50, x<sub>c</sub> = 0.29 and
+     reports <b>R<sub>min</sub> = 2.14</b>, then <b>11 theoretical plates</b> at R = 3.21. Load it and compare
+     &#8212; the app solves the same construction numerically at &#945; = 2.40, so small differences are Ludwig's
+     graph&#8209;reading, not a disagreement about the method.`,
+  c:["Ludwig, Vol.2 pp.48-50"] },
+{ k:"lud15", h:"Ludwig Example 8&#8209;11 &#183; subcooled feed",
+  meta:"q <b>1.5</b> &#183; q&#8209;line slope <b>+3</b>",
+  p:`Same column, feed brought in cold. Ludwig reads y<sub>c</sub> = 0.774, x<sub>c</sub> = 0.59 and gets
+     <b>R<sub>min</sub> = 0.956</b> &#8212; less than half the saturated&#8209;vapour case. A subcooled feed does
+     some of the rectifying section's work for it, because it condenses vapour on the feed tray.`,
+  c:["Ludwig, Vol.2 pp.47-49"] },
+{ k:"ludm", h:"Ludwig Example 8&#8209;11 &#183; superheated feed",
+  meta:"q <b>&#8722;1.5</b> &#183; q&#8209;line slope <b>+0.60</b>",
+  p:`The expensive end. Ludwig reads y<sub>c</sub> = 0.277, x<sub>c</sub> = 0.138 and reports
+     <b>R<sub>min</sub> = 4.84</b>, finishing with <b>8.5 theoretical plates including the reboiler</b> at
+     R = 7.26. Five times the reflux of the subcooled case for exactly the same separation &#8212; the clearest
+     argument for feed preheat there is.`,
+  c:["Ludwig, Vol.2 pp.50-52"] },
+{ k:"bt", h:"Benzene&#8211;toluene, textbook split",
+  meta:"&#945; = 2.40 &#183; bubble&#8209;point feed &#183; R = 1.5 &#215; R<sub>min</sub>",
+  p:`The canonical starting point. Ludwig builds this system's x&#8211;y curve from vapour&#8209;pressure data at
+     760&nbsp;mm&nbsp;Hg using Raoult's and Dalton's laws, and tabulates &#945; for benzene/toluene as
+     <b>2.65 at 80&#176;C</b> falling to <b>2.35 at 111.5&#176;C</b> &#8212; so a constant 2.4 through the column is
+     a fair approximation, which is exactly why this pair is every course's first example. Perry's own table of
+     industrial columns lists benzene&#8211;toluene at 34 and 53 trays.`,
+  c:["Ludwig, Vol.2 pp.38-40","Ludwig, Vol.2 pp.39-41","Perry's CHAP13: Distillation"] },
+{ k:"tough", h:"A close&#8209;boiling pair",
+  meta:"&#945; = <b>1.15</b> &#183; x<sub>D</sub> 0.98 &#183; x<sub>B</sub> 0.02 &#183; R = 1.2 &#215; R<sub>min</sub>",
+  p:`Squeeze &#945; toward 1 and the diagram tells the story before any number does: the curve lies almost on the
+     diagonal, the steps shrink to slivers, and the count explodes. Perry notes the total&#8209;cost optimum sits at
+     the <em>lower</em> end of the 1.1&#8211;1.5&#215; band precisely when &#945; is near 1. Perry's industrial table
+     is the reality check &#8212; propylene&#8211;propane, 138 trays; o&#8209;xylene&#8211;m&#8209;xylene, 130.`,
+  c:["Perry's CHAP13: Distillation"] },
+{ k:"murph", h:"The same column, with real trays",
+  meta:"&#951; = <b>0.55</b> &#183; E<sub>o</sub> = <b>0.55</b>",
+  p:`Benzene&#8211;toluene again, but stepped against a pseudo&#8209;equilibrium curve at 55% Murphree vapour
+     efficiency, so every step is an actual tray. Compare that count against dividing the equilibrium&#8209;stage
+     count by the same 0.55 &#8212; Perry warns the two routes <em>will not give, in general, the same answer</em>,
+     and here you can watch the gap.`,
+  c:["Perry's CHAP13: Distillation"] },
+{ k:"azeo", h:"Azeotropic system, staying below the pinch",
+  meta:"illustrative van&#160;Laar &#183; azeotrope near x &#8776; <b>0.89</b>",
+  p:`Perry's curve&nbsp;B: more volatile at low x, less volatile at high x, crossing the diagonal where vapour and
+     liquid match. Ethanol&#8211;water is his named example. Here x<sub>D</sub> is set safely below the crossing and
+     the column works normally &#8212; note how the curve's dip changes where the pinch wants to sit.
+     The van&nbsp;Laar parameters are an illustrative shape, not a tabulated fit.`,
+  c:["Perry's CHAP13: Distillation"] },
+{ k:"azeoX", h:"Azeotropic system, asking too much",
+  meta:"x<sub>D</sub> <b>0.95</b>, above the azeotrope",
+  p:`The same curve with a distillate spec on the far side of the crossing. The app refuses, and that refusal is the
+     correct engineering answer: <em>an azeotrope limits the separation that can be obtained between components by
+     simple distillation</em>. No reflux ratio and no number of trays gets past a composition where y = x.`,
+  c:["Perry's CHAP13: Distillation"] }
+];
+
+function buildExamples(){
+  $("viewExamples").innerHTML =
+    `<h2 style="font-size:20px;margin-bottom:6px">Worked examples</h2>
+     <p class="prose" style="margin-bottom:16px">Each card loads a real specification into the diagram. Where a
+     handbook reports its own answer, it is quoted so you can check the app against the book &#8212; and see how
+     much of the classical spread is simply the accuracy of reading a graph by hand.</p>
+     <div class="exgrid">` +
+    EXAMPLES.map(e=>`<div class="excard">
+        <h3>${e.h}</h3>
+        <div class="meta">${e.meta}</div>
+        <p>${e.p}</p>
+        <div class="citeline">${e.c.map(c=>`<span class="cite">${c}</span>`).join("")}</div>
+        <button data-k="${e.k}">Load into the diagram</button>
+      </div>`).join("") + `</div>
+     <div class="note" style="margin-top:18px"><b>On comparing numbers.</b> Ludwig's Example 8&#8209;11 values come
+     from reading intersections off a printed x&#8211;y plot, and he flags the accuracy himself &#8212; on the
+     q&nbsp;=&nbsp;1.5 case he notes the graph reads a slope of 0.59 where the arithmetic gives 0.49, remarking that
+     it <em>depends much on accuracy of plot</em>. Expect agreement to a few percent, not to three decimals, and
+     treat a mismatch as a lesson about graphical methods rather than an error in either.
+     <div class="citeline"><span class="cite">Ludwig, Vol.2 pp.47-49</span></div></div>`;
+  document.querySelectorAll("#viewExamples button[data-k]").forEach(b=>
+    b.onclick = ()=>loadPreset(b.dataset.k, "Example loaded"));
+}
+
+/* ----------------------------------------------------------------- quiz --- */
+const QUIZ = [
+{ q:"The two operating lines are drawn as straight lines. What buys you that?",
+  o:["The assumption of constant molar overflow",
+     "The assumption that relative volatility is constant",
+     "Choosing mole fractions rather than mass fractions",
+     "Assuming the feed enters at its bubble point"],
+  a:0,
+  e:`Perry: the lines <em>are made straight (and the need for the energy balance obviated) by the assumption of
+     constant molar overflow</em>. Underneath it sit equal molar heats of vaporisation, adiabatic operation, and no
+     heat of mixing or sensible-heat effects &#8212; assumptions <em>most closely approximated for close-boiling
+     isomers</em>. Constant &#945; only shapes the equilibrium curve; it has nothing to do with the operating lines
+     being straight.`,
+  c:["Perry's CHAP13: Distillation"] },
+{ q:"A saturated-vapour feed enters the column. What does its q line look like?",
+  o:["Vertical, at x = x_F","Horizontal, at y = x_F",
+     "Sloping up steeply to the right","It coincides with the 45° line"],
+  a:1,
+  e:`q = 0 for a saturated-vapour feed, and the slope of the q line is q/(q&#8722;1) = 0 &#8212; horizontal. It still
+     passes through x<sub>F</sub> on the diagonal, as every q line must. The vertical case is q = 1, a
+     bubble-point liquid, where the slope q/(q&#8722;1) is undefined.`,
+  c:["Perry's CHAP13: Distillation","Ludwig, Vol.2 pp.33-35"] },
+{ q:"You are stepping down the diagram and have just crossed the q line. What now?",
+  o:["Keep using the rectifying line until you reach x_B",
+     "Switch to the stripping line at once",
+     "Switch after two more stages, to leave margin",
+     "Switch only if the feed is a liquid"],
+  a:1,
+  e:`Perry's optimum-feed criterion is to use <em>the operating line farthest from the equilibrium curve</em> in
+     each step, and on this diagram that means switching exactly at the q line. Staying on the rectifying line past
+     it is the classic mislocated feed &#8212; one that <em>requires one to remain with an operating line until it
+     closely approaches the equilibrium curve</em>, which Perry calls <em>very wasteful insofar as the
+     effectiveness of the stages is concerned</em>. The exception is modelling an existing column, where the
+     diagram should match the real feed tray.`,
+  c:["Perry's CHAP13: Distillation"] },
+{ q:"Your calculation gives 11.4 equilibrium stages and the trays are 80% efficient. How many actual trays?",
+  o:["12 &#8212; round the stages first, then divide",
+     "15 &#8212; divide first, then round",
+     "9 &#8212; multiply the stages by the efficiency",
+     "11.4 &#8212; efficiency does not change the tray count"],
+  a:1,
+  e:`Perry works exactly this case: <em>fractional equilibrium stages have meaning</em>, so 11.4/0.8 = 14.3, which
+     rounds to 15. Ludwig makes the same point as an instruction &#8212; <em>do not round-off decimal or fractions
+     of trays until after efficiency has been included</em>. Rounding first quietly loses a tray you needed.`,
+  c:["Perry's CHAP13: Distillation","Ludwig, Vol.2 pp.53-55"] },
+{ q:"An equilibrium curve dips close to the diagonal at high concentration. Where does the pinch occur at minimum reflux?",
+  o:["Always at the q line, by definition",
+     "Always at the bottoms end",
+     "Possibly on the rectifying line before it reaches the q line",
+     "Nowhere &#8212; a dipping curve has no minimum reflux"],
+  a:2,
+  e:`Perry flags this directly: for ordinarily shaped curves contact occurs at the feed q line, but <em>often an
+     equilibrium curve will dip down closer to the diagonal at higher concentrations</em>, and then <em>the upper
+     operating line may make contact before its intersection point on the q line reaches the equilibrium
+     curve</em>. That tangent pinch sets a higher R<sub>min</sub> than the q-line construction would give &#8212;
+     which is why this app finds R<sub>min</sub> by testing the whole line rather than only the q-line intersection.`,
+  c:["Perry's CHAP13: Distillation"] },
+{ q:"Where does the total-cost optimum reflux ratio usually sit?",
+  o:["At R_min &#8212; reflux is the dominant cost",
+     "1.1 to 1.5 times R_min",
+     "About 5 times R_min",
+     "At total reflux &#8212; it needs the fewest trays"],
+  a:1,
+  e:`Perry: the minimum on the total-cost curve <em>will generally occur at an operating reflux ratio of from 1.1
+     to 1.5 times the minimum</em>, with the lower value when &#945; is close to 1. Ludwig agrees that about
+     1.1&#8211;1.5&#215; <em>will usually give practical results</em>, while noting services where R<sub>min</sub>
+     is so small that ten or even fifty times it is reasonable. Total reflux makes no product at all.`,
+  c:["Perry's CHAP13: Distillation","Ludwig, Vol.2 pp.35-37","Ludwig, Vol.2 pp.61-63"] },
+{ q:"A binary mixture forms a homogeneous azeotrope at x = 0.89. You need 0.95 overhead from a 0.30 feed.",
+  o:["Raise the reflux ratio until it converges",
+     "Add trays &#8212; roughly twice as many should do it",
+     "Simple distillation cannot reach it; the azeotrope is the ceiling",
+     "Feed as saturated vapour instead"],
+  a:2,
+  e:`Where the curve crosses the 45&#176; line, vapour and liquid have the same composition, so the staircase has no
+     step left to take. Perry: <em>an azeotrope limits the separation that can be obtained between components by
+     simple distillation</em> &#8212; his example is a feed at x&#8321; = 0.25 that can produce no better overhead
+     than the azeotropic composition. Neither reflux nor trays move a ceiling set by the equilibrium itself.`,
+  c:["Perry's CHAP13: Distillation"] },
+{ q:"What does the partial reboiler count as?",
+  o:["Nothing &#8212; it is heat-transfer equipment",
+     "One equilibrium stage",
+     "Half a stage, by convention",
+     "As many stages as its residence time allows"],
+  a:1,
+  e:`Perry treats it as one: his material-balance figure for the bottom of the column is captioned
+     <em>the partial reboiler is equilibrium stage 1</em>. So trays in the column are the stepped stage count minus
+     one. Ludwig keeps the same bookkeeping from the other direction &#8212; Fenske's N<sub>min</sub> covers trays
+     in the column only, and he adds <em>+1 theoretical tray for the reboiler</em>.`,
+  c:["Perry's CHAP13: Distillation","Ludwig, Vol.2 pp.33-35"] }
+];
+function buildQuiz(){
+  $("viewQuiz").innerHTML =
+    `<h2 style="font-size:20px;margin-bottom:6px">Check yourself</h2>
+     <p class="prose" style="margin-bottom:16px">Eight questions on the parts of the method that people actually
+     get wrong. Every answer cites where the handbooks settle it.</p>` +
+    QUIZ.map((q,i)=>`<div class="qcard" data-i="${i}">
+       <div class="qn">Question ${i+1} of ${QUIZ.length}</div>
+       <h3>${q.q}</h3>
+       <div class="opts">${q.o.map((o,j)=>`<button data-j="${j}">${o}</button>`).join("")}</div>
+       <div class="expl hidden">${q.e}<div class="citeline">${q.c.map(c=>`<span class="cite">${c}</span>`).join("")}</div></div>
+     </div>`).join("");
+  document.querySelectorAll("#viewQuiz .qcard").forEach(card=>{
+    const i = +card.dataset.i;
+    card.querySelectorAll(".opts button").forEach(btn=>{
+      btn.onclick = ()=>{
+        const j = +btn.dataset.j;
+        card.querySelectorAll(".opts button").forEach((b,k)=>{
+          b.disabled = true;
+          if(k === QUIZ[i].a) b.classList.add("right");
+          else if(k === j) b.classList.add("wrong");
+        });
+        card.querySelector(".expl").classList.remove("hidden");
+      };
+    });
+  });
+}
+
+/* -------------------------------------------------------------- sources --- */
+function buildSources(){
+  const P = [
+    ["Perry's CHAP13: Distillation","Eq. (13-20) constant-&#945; equilibrium curve; Eqs. (13-21) to (13-25) operating lines and L/V = R/(1+R); Eqs. (13-26) to (13-28) feed quality q and the q line; equilibrium-stage and total-column construction; optimum feed-stage rule; total reflux and minimum stages; the definition of minimum reflux and the pinch point, including the tangent-pinch case; the 1.1&#8211;1.5 &#215; R<sub>min</sub> total-cost band; Eq. (13-29) Murphree vapour efficiency and the pseudo-equilibrium construction; fractional stages and rounding after efficiency; azeotropes as a ceiling on simple distillation; Table 13-7 tray counts for industrial columns; typical 40&#8211;120% overall stage efficiency."]
+  ];
+  const L = [
+    ["Ludwig, Vol.2 pp.33-35","Thermal condition of the feed; q as heat to vaporise one mole of feed over the latent heat of the feed; L&#8347; = L&#7523; + qF; q-line slope; total reflux as the limiting condition; Fenske Eq. (8-29) and the reboiler / condenser bookkeeping."],
+    ["Ludwig, Vol.2 pp.35-37","Fenske and the component split; reflux of about 1.1&#8211;1.5 &#215; minimum as practical; trays must increase as reflux approaches minimum; Eq. (8-33) definition of relative volatility."],
+    ["Ludwig, Vol.2 pp.47-49","Example 8-11, subcooled feed q = 1.5: graphical (L/D)<sub>min</sub> = (x<sub>D</sub> &#8722; y<sub>c</sub>)/(y<sub>c</sub> &#8722; x<sub>c</sub>), R<sub>min</sub> = 0.956, and Ludwig's own note on plot-reading accuracy."],
+    ["Ludwig, Vol.2 pp.48-50","Example 8-11, saturated-vapour feed q = 0: R<sub>min</sub> = 2.14, 11 theoretical plates at R = 3.21."],
+    ["Ludwig, Vol.2 pp.50-52","Example 8-11, superheated feed q = &#8722;1.5: R<sub>min</sub> = 4.84, 8.5 theoretical plates including the reboiler at R = 7.26."],
+    ["Ludwig, Vol.2 pp.38-40","Example 8-5: benzene&#8211;toluene boiling-point and x&#8211;y diagrams at 760 mm Hg from vapour-pressure data via Raoult's and Dalton's laws."],
+    ["Ludwig, Vol.2 pp.39-41","Example 8-6: K-values and relative volatility for benzene/toluene, &#945; = 2.65 at 80&#176;C to 2.35 at 111.5&#176;C."],
+    ["Ludwig, Vol.2 pp.53-55","Tray efficiency in practice; actual trays = theoretical / efficiency; do not round before applying efficiency; empirical efficiency correlations are unpredictable on new systems."],
+    ["Ludwig, Vol.2 pp.54-56","Overall tray efficiency E<sub>o</sub> = theoretical trays / actual trays; Murphree plate and point efficiency definitions."],
+    ["Ludwig, Vol.2 pp.56-57","Kessler and Wankat's equation fit to O'Connell's distillation-tray data, Eq. (8-74), reported to fit generally within about &#177;10%."],
+    ["Ludwig, Vol.2 pp.61-63","Internal reflux L/V as the slope of the operating line; R = L/D and L/V = R/(R+1); graphical minimum reflux; realistic reflux of 1.5 to as much as 10 &#215; minimum; more reflux means more boil-up and a larger diameter."],
+    ["Ludwig, Vol.2 pp.79-81","Worked graphical construction and the limits of plot accuracy at the dilute end."],
+    ["Ludwig, Vol.2 pp.81-82","At minimum reflux, a binary system's pinch zone lies adjacent to the feed plate."],
+    ["Ludwig, Vol.2 pp.92-95","Geometric-mean relative volatility when &#945; varies considerably through the column."]
+  ];
+  $("viewSources").innerHTML =
+    `<h2 style="font-size:20px;margin-bottom:6px">Sources</h2>
+     <p class="prose" style="margin-bottom:8px">Every engineering claim in this app traces to one of two references,
+     cited at the point of use. Nothing here is filled in from memory; where a value was not in either book, the app
+     says so rather than supplying one.</p>
+     <div class="srcgrid">
+       <section class="panel"><header><h2>Perry's Chemical Engineers' Handbook</h2></header><div class="body">
+         <ul class="srclist">${P.map(([c,d])=>`<li><code>${c}</code><span>${d}</span></li>`).join("")}</ul></div></section>
+       <section class="panel"><header><h2>Ludwig &#183; Applied Process Design, Vol. 2</h2></header><div class="body">
+         <ul class="srclist">${L.map(([c,d])=>`<li><code>${c}</code><span>${d}</span></li>`).join("")}</ul></div></section>
+     </div>
+     <div class="note" style="margin-top:16px"><b>What is <em>not</em> from the handbooks.</b> Two things, flagged
+     wherever they appear. First, the <b>azeotropic curve</b> is an illustrative two-parameter van&nbsp;Laar model
+     whose constants were chosen to place the azeotrope near x&nbsp;=&nbsp;0.89 &#8212; it reproduces the
+     <em>shape</em> of Perry's curve&nbsp;B, but it is not a tabulated fit to any real system, and no VLE data table
+     for ethanol&#8211;water was available in the indexed sources. Second, the <b>numerical minimum-reflux search</b>
+     is this app's own implementation of the construction Perry describes in words; the handbooks give the graphical
+     method, not an algorithm. Use it to learn the method, not as a substitute for a validated process
+     simulator.</div>
+     <div class="note" style="margin-top:12px"><b>On the sources themselves.</b> The Ludwig volumes are scanned and
+     OCR'd, so equations and table cells in the originals are frequently mangled; equation numbers and reported
+     values quoted here were taken only where the surrounding text was legible. The two books also do not always
+     agree on bookkeeping &#8212; Ludwig notes his reboiler-and-condenser convention <em>is not in agreement with
+     Van Winkle</em> &#8212; so check which convention a number was computed under before comparing.
+     <div class="citeline"><span class="cite">Ludwig, Vol.2 pp.33-35</span></div></div>`;
+}
+
+/* ----------------------------------------------------------------- views -- */
+function showView(v){
+  S.view = v;
+  const diag = (v === "lesson" || v === "explore");
+  $("viewDiagram").classList.toggle("hidden", !diag);
+  $("viewExamples").classList.toggle("hidden", v !== "examples");
+  $("viewQuiz").classList.toggle("hidden", v !== "quiz");
+  $("viewSources").classList.toggle("hidden", v !== "sources");
+  $("lessonPanel").classList.toggle("hidden", v !== "lesson");
+  document.querySelectorAll("#tabs button").forEach(b=>
+    b.setAttribute("aria-selected", b.dataset.view === v));
+  if(diag) render();
+  window.scrollTo({top:0, behavior:"instant"});
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+
+/* ----------------------------------------------------------------- theme -- */
+$("themeBtn").onclick = ()=>{
+  const cur = document.documentElement.getAttribute("data-theme");
+  const dark = cur ? cur === "dark"
+    : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  try{ localStorage.setItem("mt-theme", dark ? "light" : "dark"); }catch(e){}
+  render();
+};
+try{
+  const t = localStorage.getItem("mt-theme");
+  if(t) document.documentElement.setAttribute("data-theme", t);
+}catch(e){}
+
+/* ------------------------------------------------------------------ boot -- */
+buildExamples(); buildQuiz(); buildSources();
+gotoStep(0);
+showView("lesson");
+</script>
+
+<!-- ARTIFACT-END -->
+</body>
+</html>
